@@ -22,6 +22,11 @@ const storyNotes: Record<
   string,
   { question: string; steps: string[]; motif: string }
 > = {
+  "channel-scout": {
+    question: "What if finding the right creators took less searching and more judgment?",
+    steps: ["Discover qualified channels", "Draft from real evidence", "Review before sending"],
+    motif: "DISCOVER. REVIEW. CONNECT.",
+  },
   trak: {
     question: "What if your feed helped you question what you read?",
     steps: ["Collect the news", "Test its credibility", "Make it personal"],
@@ -165,11 +170,13 @@ function ProjectVideoPreview({
 }
 
 function previewLabel(work: Work) {
+  if (work.imageType === "Project artwork") return "Project artwork";
   if (work.video) return "Product video";
   return work.imageType === "Screenshot" ? "Product screenshot" : null;
 }
 
 function imageCaption(work: Work) {
+  if (work.imageType === "Project artwork") return "Original ChannelScout mascot artwork · Google Sheets is the operator interface";
   if (work.video) return work.videoCaption;
   if (work.imageType !== "Screenshot") return null;
   return work.screenshots && work.screenshots.length > 1
@@ -479,10 +486,10 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
               </div>
               <button
                 type="button"
-                className="text-link story-open"
+                className="text-link story-open action-button"
                 onClick={() => setSelected(work)}
               >
-                Open the build notes ↗
+                Open the build notes
               </button>
             </div>
             <button

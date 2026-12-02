@@ -8,7 +8,7 @@ export interface Work {
   year: string;
   description: string;
   image: string;
-  imageType: "Screenshot" | "Generated UI mockup" | "Video preview";
+  imageType: "Screenshot" | "Generated UI mockup" | "Video preview" | "Project artwork";
   screenshots?: { src: string; alt: string }[];
   video?: string;
   videoCaption?: string;
@@ -21,6 +21,21 @@ export interface Work {
 }
 
 export const selectedWork: Work[] = [
+  {
+    id: "channel-scout", name: "ChannelScout", eyebrow: "Find the right channels. Keep a human in the loop.", category: "AI & ML", year: "2026",
+    description: "A LangGraph workflow that discovers YouTube leads, drafts evidence-grounded outreach, and puts human review in Google Sheets.",
+    image: "/projects/channel-scout-artwork.webp", imageType: "Project artwork", color: "#e5dcff",
+    stack: ["Python", "LangGraph", "PostgreSQL", "Google Sheets API", "YouTube Data API", "Groq / Ollama", "Gmail API"],
+    outcome: "Evidence-grounded drafts · Version-bound approval",
+    details: [
+      "Built separate LangGraph discovery and drafting workflows, qualifying channels by subscriber bounds, location evidence, and recent upload activity while deduplicating channel IDs in PostgreSQL.",
+      "Collected public business-contact evidence from channel descriptions, repeated video descriptions, and configured creator-owned sites, retaining source URLs for review.",
+      "Integrated Groq and local Ollama for structured outreach drafts, with Python validation of evidence references and abstention when a grounded opening is unavailable.",
+      "Used Google Sheets for keyword inputs, lead review, manual contacts, protected approvals, and archiving. Approval is tied to the recipient and draft version; edits require renewed approval.",
+      "Added a scheduled Gmail sender with paused/dry-run defaults, a nightly sending window, duplicate-send protection, and review handling for uncertain delivery outcomes. Verified 98 workflow and location unit tests locally.",
+    ],
+    github: "https://github.com/Danyal-0276/Channel-Scout",
+  },
   {
     id: "trak", name: "TRAK", eyebrow: "A little more truth in your feed.", category: "AI & ML", year: "2026",
     description: "A news credibility platform connecting transformer models with a personalized mobile experience.",

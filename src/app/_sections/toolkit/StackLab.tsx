@@ -102,9 +102,8 @@ export function StackLab({ motion }: { motion: boolean }) {
             {current.stages[stage].detail}
           </p>
         </div>
-        <a href={current.href} className="text-link">
+        <a href={current.href} className="text-link action-button">
           {current.project}
-          <span aria-hidden="true">↗</span>
         </a>
       </div>
     </div>

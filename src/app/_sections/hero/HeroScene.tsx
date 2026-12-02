@@ -147,8 +147,8 @@ export function HeroScene({ motion }: { motion: boolean }) {
           <div className="illustrated-copy minimal-hero-reveal">
             <p>Thoughtful web products.<br />Applied AI. A human touch.<br />Built with curiosity and care.</p>
             <div className="illustrated-links">
-              <a href="#work">Explore the work <span aria-hidden="true">↗</span></a>
-              <a href="/resumes/danyal-full-stack.pdf" target="_blank" rel="noopener noreferrer">Résumé <span aria-hidden="true">↗</span></a>
+              <a className="action-button" href="#work">Explore the work</a>
+              <a className="action-button" href="/resumes/danyal-full-stack.pdf" target="_blank" rel="noopener noreferrer">Résumé</a>
             </div>
           </div>
           <button className="hero-replay" type="button" onClick={() => { window.scrollTo({ top: 0, behavior: "instant" }); setReplay((value) => value + 1); }} disabled={!motion} aria-label="Replay opening animation">Replay intro <span aria-hidden="true">↻</span></button>

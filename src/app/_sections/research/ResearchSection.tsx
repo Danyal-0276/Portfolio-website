@@ -25,12 +25,12 @@ export function ResearchSection() {
             Preprint submitted to Elsevier · Publication pending
           </p>
           <a
-            className="text-link"
+            className="text-link action-button"
             href="/resumes/danyal-ai-ml.pdf"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Read my AI / ML résumé <span aria-hidden="true">↗</span>
+            Read my AI / ML résumé
           </a>
         </div>
         <div className="research-result" data-reveal>

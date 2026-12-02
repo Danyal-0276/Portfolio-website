@@ -41,7 +41,7 @@ The visual direction combines electric blue, yellow, bold typography, and an edi
 
 ### Work with context
 
-- Ten featured projects across full-stack development, AI/ML, mobile, and client work.
+- Eleven featured projects across full-stack development, AI/ML, mobile, and client work.
 - Category filters and native dialogs with project descriptions, technologies, outcomes, and repository links.
 - A Playground of five smaller builds, presented as colorful folders with animated opening transitions.
 - Clear labels distinguishing original screenshots, generated interface mockups, and edited product-video previews.
@@ -72,6 +72,7 @@ The visual direction combines electric blue, yellow, bold typography, and an edi
 
 ## Featured projects
 
+- **[ChannelScout](https://github.com/Danyal-0276/Channel-Scout)** — Python/LangGraph automation for YouTube lead discovery, evidence-grounded drafting, Google Sheets review, and human-approved Gmail outreach. The portfolio preview uses its original mascot artwork.
 - **[TRAK](https://github.com/Danyal-0276/TRAK)** — News credibility platform combining transformer models, a Django REST API, and a React Native experience.
 - **[Feastly](https://github.com/Danyal-0276/feastly)** — Food delivery system with customer, restaurant, rider, and administrator portals.
 - **[Throne of Glass Archive](https://throne-of-glass-rag.vercel.app/)** — An unofficial educational fan project with a streaming RAG assistant and spoiler-aware retrieval.

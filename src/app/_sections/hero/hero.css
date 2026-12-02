@@ -169,3 +169,28 @@ html[data-intro="pending"] .intro-overlay { display: block; }
   .hero-replay { left: 24px; bottom: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-contact-orbit { transition: none; } .hero-replay { display: none; } }
+
+/* Shared filled actions for project notes, workflow links, and résumé downloads. */
+.portfolio .action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 13px 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--blue);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+.portfolio .action-button:hover { background: #004dce; color: white; }
+.toolkit-section .action-button { background: var(--yellow); color: var(--ink); }
+.research-section .action-button, .illustrated-links .action-button { background: #fffbed; color: #063aa8; }
+.illustrated-links .action-button:last-child { background: transparent; border-color: #fffbed; color: #fffbed; }
+.toolkit-section .action-button:hover, .research-section .action-button:hover, .illustrated-links .action-button:hover { background: var(--yellow); color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .portfolio .action-button { transition: none; } }

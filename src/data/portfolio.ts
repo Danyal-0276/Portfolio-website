@@ -30,7 +30,7 @@ export const siteConfig = {
   logoPath: "/images/danyal-wordmark.png",
   faviconPath: "/images/favicon-512.png",
   faviconVersion: "5",
-  lastModified: "2026-11-13",
+  lastModified: "2026-12-02",
   googleSiteVerification: process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined,
   email: "donibutt2112@gmail.com",
   phone: "+92 370 7076164",
