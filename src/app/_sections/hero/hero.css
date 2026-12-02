@@ -192,5 +192,7 @@ html[data-intro="pending"] .intro-overlay { display: block; }
 .toolkit-section .action-button { background: var(--yellow); color: var(--ink); }
 .research-section .action-button, .illustrated-links .action-button { background: #fffbed; color: #063aa8; }
 .illustrated-links .action-button:last-child { background: transparent; border-color: #fffbed; color: #fffbed; }
+.illustrated-links { gap: 12px; }
+.illustrated-links .action-button { padding: 12px 16px; }
 .toolkit-section .action-button:hover, .research-section .action-button:hover, .illustrated-links .action-button:hover { background: var(--yellow); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .portfolio .action-button { transition: none; } }

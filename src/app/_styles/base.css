@@ -1398,10 +1398,12 @@ h2 {
   opacity: 0.85;
 }
 .dialog-hero > * {
+  min-width: 0;
   position: relative;
   z-index: 1;
 }
 .dialog-content h2 {
+  overflow-wrap: anywhere;
   max-width: 720px;
   margin-top: 12px;
   font-size: clamp(44px, 7vw, 82px);
@@ -1639,7 +1641,7 @@ h2 {
     padding: 30px 20px 31px;
   }
   .dialog-content h2 {
-    font-size: clamp(40px, 14vw, 62px);
+    font-size: clamp(30px, 8.8vw, 42px);
   }
   .dialog-tagline {
     font-size: 19px;
