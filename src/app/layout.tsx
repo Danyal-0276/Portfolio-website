@@ -8,6 +8,7 @@ import "./_styles/typography.css";
 import "./_sections/playground/playground.css";
 import "./_sections/hero/hero.css";
 import "./_sections/playground/certificates.css";
+import "./_styles/interactions.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),

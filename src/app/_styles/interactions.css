@@ -1,0 +1,33 @@
+/* Individual transforms preserve GSAP entrances and the contact badge's rotation. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .portfolio :is(
+    button:not(.id-card), .action-button, .header-hello, .main-nav a,
+    .hero-contact-orbit, .contact-arrow, .dialog-link, .folder-repo, .resume-downloads a, .back-top
+  ) {
+    transition: translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      scale 220ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 220ms ease,
+      background-color 220ms ease, color 220ms ease, box-shadow 220ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.motion-off) .portfolio :is(
+      button:not(.id-card), .action-button, .header-hello, .main-nav a,
+      .hero-contact-orbit, .contact-arrow, .dialog-link, .folder-repo, .resume-downloads a, .back-top
+    ):not(:disabled):not([aria-disabled="true"]):hover {
+      translate: 0 -2px !important;
+      scale: 1.015 !important;
+      filter: brightness(1.07);
+    }
+  }
+  html:not(.motion-off) .portfolio :is(
+    button:not(.id-card), .action-button, .header-hello, .main-nav a,
+    .hero-contact-orbit, .contact-arrow, .dialog-link, .folder-repo, .resume-downloads a, .back-top
+  ):not(:disabled):not([aria-disabled="true"]):active {
+    translate: 0 1px !important;
+    scale: 0.97 !important;
+    filter: brightness(0.96);
+    transition-duration: 100ms;
+  }
+}
+
+.contact-arrow > span { font-family: Arial, Helvetica, sans-serif; font-size: clamp(32px, 5vw, 64px); line-height: 1; letter-spacing: 0; }
+.contact-arrow:hover { transform: none; }

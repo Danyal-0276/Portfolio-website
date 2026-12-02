@@ -35,12 +35,12 @@ export function WorkSection({ motion }: { motion: boolean }) {
           A closer look at how I think, build, and solve.
         </span>
         <a
-          className="text-link"
+          className="text-link action-button"
           href={siteConfig.github}
           target="_blank"
           rel="noopener noreferrer"
         >
-          More on GitHub <span aria-hidden="true">↗</span>
+          More on GitHub
         </a>
       </div>
     </section>

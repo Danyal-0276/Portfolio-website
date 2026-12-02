@@ -45,8 +45,6 @@ html[data-intro="pending"] .intro-overlay { display: block; }
 .intro-letter-mask { display: inline-block; overflow: hidden; vertical-align: top; }
 .intro-letter { display: inline-block; transform: translateY(110%); }
 .intro-rule { position: absolute; left: 32px; right: 32px; bottom: 46px; height: 2px; background: var(--yellow); transform: scaleX(0); transform-origin: left; }
-.intro-skip { position: absolute; right: 32px; top: 50%; margin-top: 64px; border: 1px solid #ffffff70; background: transparent; color: white; padding: 12px 18px; border-radius: 30px; font-size: 14px; }
-.intro-skip:focus-visible { outline-color: var(--yellow); }
 
 /* Remove decorative microcopy; keep functional labels and credentials readable. */
 .portfolio .eyebrow,
@@ -94,7 +92,6 @@ html[data-intro="pending"] .intro-overlay { display: block; }
   .portfolio .section-space { padding-block: 48px; }
   .portfolio .about-section, .portfolio .work-section, .portfolio .contact-section { padding-bottom: 0; }
   .intro-rule { left: 20px; right: 20px; bottom: 30px; }
-  .intro-skip { right: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-intro="pending"] { overflow: auto; }
@@ -196,3 +193,5 @@ html[data-intro="pending"] .intro-overlay { display: block; }
 .illustrated-links .action-button { padding: 12px; }
 .toolkit-section .action-button:hover, .research-section .action-button:hover, .illustrated-links .action-button:hover { background: var(--yellow); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .portfolio .action-button { transition: none; } }
+
+.intro-overlay:focus { outline: none; }

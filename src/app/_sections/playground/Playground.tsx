@@ -117,12 +117,12 @@ function ExperimentFolder({
               </h4>
               <p>{project.description}</p>
               <a
-                className="folder-repo"
+                className="folder-repo action-button"
                 href={project.github}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Explore repository <span aria-hidden="true">↗</span>
+                Explore repository
               </a>
               {!project.generated && (
                 <p className="folder-caption mono">Actual project screenshot</p>

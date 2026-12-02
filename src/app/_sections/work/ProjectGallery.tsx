@@ -399,7 +399,7 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
                   {String(selectedWork.indexOf(work) + 1).padStart(2, "0")}
                 </span>
                 {work.name}
-                <span>↘</span>
+
               </a>
             ))}
           </nav>
@@ -468,7 +468,7 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
                 onClick={() => setSelected(work)}
               >
                 <h3>{work.name}</h3>
-                <span aria-hidden="true">↗</span>
+
               </button>
               <p className="story-description">{work.description}</p>
               <ol className="story-steps">
@@ -544,7 +544,7 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
                 </div>
               </div>
               <span className="preview-open" aria-hidden="true">
-                Explore project <span>↗</span>
+                Explore project
               </span>
               <span className="preview-index mono" aria-hidden="true">
                 {String(selectedWork.indexOf(work) + 1).padStart(2, "0")}
@@ -644,7 +644,7 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    View source <span>↗</span>
+                    View source
                   </a>
                 )}
                 {selected.live && (
@@ -654,7 +654,7 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Visit project <span>↗</span>
+                    Visit project
                   </a>
                 )}
               </div>

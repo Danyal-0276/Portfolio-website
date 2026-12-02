@@ -86,7 +86,7 @@ export function ContactForm() {
           disabled={status === "sending"}
         >
           {status === "sending" ? "Sending…" : "Send a message"}
-          <span aria-hidden="true">↗</span>
+
         </button>
       </div>
       <p

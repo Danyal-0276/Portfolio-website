@@ -31,7 +31,7 @@ export function ContactSection({
               className="contact-arrow"
               aria-label="Email Danyal"
             >
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">@</span>
             </a>
           </h2>
           <p>
@@ -45,7 +45,7 @@ export function ContactSection({
             <span className="mono">Start with hello</span>
             <a className="email-link" href={`mailto:${siteConfig.email}`}>
               {siteConfig.email}
-              <span aria-hidden="true">↗</span>
+
             </a>
             <a
               className="phone-link"
@@ -59,14 +59,14 @@ export function ContactSection({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                GitHub ↗
+                GitHub
               </a>
               <a
                 href={siteConfig.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                LinkedIn ↗
+                LinkedIn
               </a>
             </div>
             <div className="resume-downloads">
@@ -76,14 +76,14 @@ export function ContactSection({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Full-stack ↗
+                Full-stack
               </a>
               <a
                 href="/resumes/danyal-ai-ml.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                AI / ML ↗
+                AI / ML
               </a>
             </div>
           </div>

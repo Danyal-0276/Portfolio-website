@@ -16,7 +16,6 @@ export function HeroScene({ motion }: { motion: boolean }) {
   const title = useRef<HTMLHeadingElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const mark = useRef<HTMLDivElement>(null);
-  const skip = useRef<HTMLButtonElement>(null);
   const lastReplay = useRef(0);
   const [replay, setReplay] = useState(0);
 
@@ -25,8 +24,7 @@ export function HeroScene({ motion }: { motion: boolean }) {
       const heading = title.current;
       const curtain = overlay.current;
       const name = mark.current;
-      const skipButton = skip.current;
-      if (!heading || !curtain || !name || !skipButton || !content.current) return;
+      if (!heading || !curtain || !name || !content.current) return;
       const isReplay = replay !== lastReplay.current;
       lastReplay.current = replay;
       const documentRoot = document.documentElement;
@@ -72,8 +70,8 @@ export function HeroScene({ motion }: { motion: boolean }) {
         dismissPendingIntro();
         unlock();
         try { sessionStorage.setItem(INTRO_STORAGE_KEY, "seen"); } catch { /* Storage is optional. */ }
-        if (document.activeElement === skipButton) {
-          if (previousFocus instanceof HTMLElement && previousFocus !== document.body) {
+        if (document.activeElement === curtain) {
+          if (previousFocus instanceof HTMLElement && previousFocus !== document.body && previousFocus !== curtain) {
             previousFocus.focus({ preventScroll: true });
           } else {
             heading.focus({ preventScroll: true });
@@ -93,14 +91,14 @@ export function HeroScene({ motion }: { motion: boolean }) {
         xPercent: -50,
         yPercent: -50,
       });
-      skipButton.focus({ preventScroll: true });
+      curtain.focus({ preventScroll: true });
 
       const timeline = gsap.timeline({ onComplete: finish });
       timeline
         .fromTo(".intro-letter", { y: 0, yPercent: 110 }, { y: 0, yPercent: 0, duration: 0.65, stagger: 0.035, ease: "power3.out" }, 0.15)
         .fromTo(".intro-rule", { scaleX: 0 }, { scaleX: 1, transformOrigin: "left", duration: 1.05, ease: "power2.inOut" }, 0.2)
         .to(".intro-curtain", { yPercent: -100, duration: 1.2, ease: "power4.inOut" }, 1.2)
-        .to(".intro-skip, .intro-rule", { autoAlpha: 0, duration: 0.25 }, 1.2)
+        .to(".intro-rule", { autoAlpha: 0, duration: 0.25 }, 1.2)
         .to(name, { y: -50, autoAlpha: 0, duration: 0.65, ease: "power3.in" }, 1.2)
         .from(".minimal-hero-reveal", { y: 22, opacity: 0, duration: 0.8, stagger: 0.09, clearProps: "transform,opacity", ease: "power3.out" }, 1.85)
         .from(".illustrated-portrait", { y: 35, opacity: 0, duration: 1.05, clearProps: "transform,opacity", ease: "power3.out" }, 1.65);
@@ -109,14 +107,12 @@ export function HeroScene({ motion }: { motion: boolean }) {
       const handleKey = (event: KeyboardEvent) => {
         if (finished) return;
         if (event.key === "Escape") end();
-        if (event.key === "Tab") { event.preventDefault(); skipButton.focus(); }
+        if (event.key === "Tab") { event.preventDefault(); curtain.focus(); }
       };
-      skipButton.addEventListener("click", end);
       document.addEventListener("keydown", handleKey);
       // End safely when the viewport changes during the transition.
       window.addEventListener("resize", end);
       return () => {
-        skipButton.removeEventListener("click", end);
         document.removeEventListener("keydown", handleKey);
         window.removeEventListener("resize", end);
         unlock();
@@ -127,13 +123,13 @@ export function HeroScene({ motion }: { motion: boolean }) {
 
   return (
     <section ref={scene} className="minimal-hero" id="home" aria-labelledby="hero-title">
-      <div ref={overlay} className="intro-overlay" role="dialog" aria-modal="true" aria-label="Opening Danyal Tanveer’s portfolio">
+      <div ref={overlay} className="intro-overlay" role="dialog" aria-modal="true" aria-label="Opening Danyal Tanveer’s portfolio" aria-describedby="intro-keyboard-hint" tabIndex={-1}>
+        <span id="intro-keyboard-hint" className="sr-only">Press Escape to skip the opening animation.</span>
         <div className="intro-curtain" />
         <div ref={mark} className="intro-name" aria-hidden="true">
           {NAME.split("").map((letter, index) => <span className="intro-letter-mask" key={index}>{letter === " " ? "\u00a0" : <span className="intro-letter">{letter}</span>}</span>)}
         </div>
         <span className="intro-rule" />
-        <button ref={skip} className="intro-skip mono" type="button">Skip intro <span aria-hidden="true">↗</span></button>
       </div>
 
       <div ref={content} className="minimal-hero-inner">
@@ -143,7 +139,7 @@ export function HeroScene({ motion }: { motion: boolean }) {
           <div className="illustrated-headline minimal-hero-reveal">
             <h1 ref={title} id="hero-title" tabIndex={-1}>Turning ideas<br />into things<br />that work.</h1>
           </div>
-          <a className="hero-contact-orbit minimal-hero-reveal" href="#contact"><span aria-hidden="true">↗</span>Let’s<br />talk</a>
+          <a className="hero-contact-orbit minimal-hero-reveal" href="#contact">Let’s<br />talk</a>
           <div className="illustrated-copy minimal-hero-reveal">
             <p>Thoughtful web products.<br />Applied AI. A human touch.<br />Built with curiosity and care.</p>
             <div className="illustrated-links">

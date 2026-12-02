@@ -56,7 +56,7 @@ export function SiteHeader({ activeSection, sectionTheme }: { activeSection: str
       </nav>
       <div className="header-actions">
         <a className="header-hello" href={`mailto:${siteConfig.email}`}>
-          Let’s talk <span aria-hidden="true">↗</span>
+          Let’s talk
         </a>
         <button
           className="menu-toggle"
