@@ -57,7 +57,7 @@ export function AboutSection() {
         </div>
         <div className="campus-shade" />
         <div className="campus-top mono">
-          <span>THE STARTING POINT / 2022—2026</span>
+          <span>THE STARTING POINT / 2022 TO 2026</span>
           <span>LAHORE, PAKISTAN</span>
         </div>
         <div className="campus-content">
@@ -81,7 +81,7 @@ export function AboutSection() {
             <span>
               / 4.00 CGPA
               <br />
-              2022 — 2026
+              2022 to 2026
             </span>
           </div>
         </div>
@@ -97,7 +97,7 @@ export function AboutSection() {
       <div className="experience-block" data-reveal>
         <div className="experience-label">
           <p className="eyebrow">In the real world</p>
-          <span className="mono">Jul — Dec 2025</span>
+          <span className="mono">Jul to Dec 2025</span>
         </div>
         <div className="experience-content">
           <div className="experience-title">

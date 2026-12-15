@@ -8,7 +8,7 @@ export function useActiveSection<T extends HTMLElement>(
   root: RefObject<T | null>,
 ) {
   const [activeSection, setActiveSection] = useState("");
-  const [sectionTheme, setSectionTheme] = useState("dark");
+  const [sectionId, setSectionId] = useState("home");
   const pendingNavigation = useRef<string | null>(null);
 
   useEffect(() => {
@@ -19,16 +19,13 @@ export function useActiveSection<T extends HTMLElement>(
     let frame = 0;
     const update = () => {
       frame = 0;
-      const marker = (header?.getBoundingClientRect().bottom ?? 90) + 40;
+      const headerTop = header ? Number.parseFloat(getComputedStyle(header).top) || 0 : 0;
+      const marker = (header?.offsetHeight ?? 90) + headerTop + 40;
       const visibleSection = sections.find((section) => {
         const bounds = section.getBoundingClientRect();
         return bounds.top <= marker && bounds.bottom > marker;
       });
-      const sectionId = visibleSection?.id ?? (window.scrollY < 100 ? "home" : "");
-      setSectionTheme(
-        ["home", "toolkit", "contact"].includes(sectionId) ? "dark" :
-          sectionId === "skills" ? "blue" : sectionId === "research" ? "yellow" : "light",
-      );
+      setSectionId(visibleSection?.id ?? (window.scrollY < 100 ? "home" : ""));
       const pending = sections.find(
         (section) => `#${section.id}` === pendingNavigation.current,
       );
@@ -107,5 +104,7 @@ export function useActiveSection<T extends HTMLElement>(
     };
   }, [root]);
 
-  return { activeSection, sectionTheme };
+  const sectionTheme = ["home", "toolkit", "contact"].includes(sectionId) ? "dark" :
+    sectionId === "skills" ? "blue" : sectionId === "research" ? "yellow" : "light";
+  return { activeSection, sectionTheme, atHero: sectionId === "home" };
 }

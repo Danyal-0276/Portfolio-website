@@ -1,12 +1,61 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/data/portfolio";
 import { NAV_LINKS } from "../portfolio/navigation";
 
-export function SiteHeader({ activeSection, sectionTheme }: { activeSection: string; sectionTheme: string }) {
+export function SiteHeader({
+  activeSection,
+  sectionTheme,
+  atHero,
+  motion,
+}: {
+  activeSection: string;
+  sectionTheme: string;
+  atHero: boolean;
+  motion: boolean;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header || !motion || menuOpen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let anchor = Math.max(window.scrollY, 0);
+    let hidden = false;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const position = Math.max(window.scrollY, 0);
+      const delta = position - anchor;
+
+      if (position < header.offsetHeight + 24 || header.querySelector(":focus-visible")) {
+        hidden = false;
+        anchor = position;
+      } else if (hidden && delta < -12) {
+        hidden = false;
+        anchor = position;
+      } else if (!hidden && delta > 16) {
+        hidden = true;
+        anchor = position;
+      } else if (hidden ? position > anchor : position < anchor) {
+        anchor = position;
+      }
+      header.toggleAttribute("data-scroll-hidden", hidden);
+    };
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      cancelAnimationFrame(frame);
+      header.removeAttribute("data-scroll-hidden");
+    };
+  }, [motion, menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -18,7 +67,7 @@ export function SiteHeader({ activeSection, sectionTheme }: { activeSection: str
   }, [menuOpen]);
 
   return (
-    <header className="site-header" data-theme={sectionTheme}>
+    <header ref={headerRef} className="site-header" data-theme={sectionTheme} data-hero={atHero || undefined}>
       <a
         className="wordmark"
         href="#home"

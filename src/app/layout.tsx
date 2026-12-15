@@ -37,7 +37,7 @@ export const metadata: Metadata = {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: `${siteConfig.name} — Full-Stack Developer and AI/ML Engineer`,
+        alt: `${siteConfig.name}, full-stack developer and AI/ML engineer`,
       },
     ],
     locale: "en_US",

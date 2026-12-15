@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import styles from "./ProjectJourney.module.css";
 import {
   selectedWork,
   type Work,
@@ -241,6 +242,8 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
   const gallery = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const storyIndex = useRef<HTMLElement>(null);
+  const journey = useRef<HTMLDivElement>(null);
+  const journeyLine = useRef<SVGLineElement>(null);
   const visible = selectedWork.filter(
     (work) =>
       filter === "All work" || work.category === (filter as WorkCategory),
@@ -302,6 +305,62 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
     },
     { scope: gallery, dependencies: [filter, motion], revertOnUpdate: true },
   );
+
+  useGSAP(() => {
+    if (!motion || !journey.current || !journeyLine.current) return;
+    const track = journey.current;
+    const line = journeyLine.current;
+    const media = gsap.matchMedia();
+
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const stations = Array.from(track.querySelectorAll<HTMLElement>("[data-journey-station]"));
+      let positions: number[] = [];
+      const measure = () => {
+        const bounds = track.getBoundingClientRect();
+        positions = stations.map((station) => {
+          const dot = station.getBoundingClientRect();
+          return (dot.top + dot.height / 2 - bounds.top) / Math.max(bounds.height, 1);
+        });
+      };
+      measure();
+      const markReached = (progress: number) => {
+        stations.forEach((station, index) => {
+          const reached = progress >= positions[index] ? "true" : "false";
+          if (station.dataset.reached !== reached) station.dataset.reached = reached;
+        });
+      };
+
+      const draw = gsap.fromTo(line, { attr: { "stroke-dashoffset": 1 } }, {
+        attr: { "stroke-dashoffset": 0 },
+        ease: "none",
+        onUpdate() { markReached(this.progress()); },
+        scrollTrigger: {
+          trigger: track,
+          start: "top 65%",
+          end: "bottom 65%",
+          scrub: true,
+          onRefresh(self) {
+            measure();
+            markReached(self.progress);
+          },
+        },
+      });
+
+      let frame = 0;
+      const observer = new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => draw.scrollTrigger?.refresh());
+      });
+      observer.observe(track.parentElement ?? track);
+      return () => {
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+        stations.forEach((station) => delete station.dataset.reached);
+      };
+    });
+
+    return () => media.revert();
+  }, { scope: journey, dependencies: [filter, motion], revertOnUpdate: true });
 
   useEffect(() => {
     if (!selected || !dialog.current) return;
@@ -449,112 +508,129 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
             </div>
           )}
         </div>
-        {visible.map((work) => (
-          <article
-            className={`work-card chapter-${work.id}`}
-            id={`chapter-${work.id}`}
-            key={work.id}
-          >
-            <div className="story-intro">
-              <span className="mono story-chapter">
-                CHAPTER{" "}
-                {String(selectedWork.indexOf(work) + 1).padStart(2, "0")} /{" "}
-                {work.category} / {work.year}
-              </span>
-              <p className="story-question">{storyNotes[work.id].question}</p>
-              <button
-                className="work-title"
-                type="button"
-                onClick={() => setSelected(work)}
-              >
-                <h3>{work.name}</h3>
+        <div className={styles.journey} ref={journey}>
+          <svg className={styles.rail} aria-hidden="true" focusable="false">
+            <line className={styles.guide} x1="50%" x2="50%" y1="0" y2="100%" />
+            <line
+              ref={journeyLine}
+              className={styles.progress}
+              x1="50%"
+              x2="50%"
+              y1="0"
+              y2="100%"
+              pathLength={1}
+              strokeDasharray="1"
+              strokeDashoffset="0"
+            />
+          </svg>
+          {visible.map((work) => (
+            <article
+              className={`work-card chapter-${work.id}`}
+              id={`chapter-${work.id}`}
+              key={work.id}
+            >
+              <span aria-hidden="true" className={styles.station} data-journey-station />
+              <div className="story-intro">
+                <span className="mono story-chapter">
+                  CHAPTER{" "}
+                  {String(selectedWork.indexOf(work) + 1).padStart(2, "0")} /{" "}
+                  {work.category} / {work.year}
+                </span>
+                <p className="story-question">{storyNotes[work.id].question}</p>
+                <button
+                  className="work-title"
+                  type="button"
+                  onClick={() => setSelected(work)}
+                >
+                  <h3>{work.name}</h3>
 
-              </button>
-              <p className="story-description">{work.description}</p>
-              <ol className="story-steps">
-                {storyNotes[work.id].steps.map((step, index) => (
-                  <li key={step}>
-                    <span className="mono">0{index + 1}</span>
-                    {step}
-                  </li>
-                ))}
-              </ol>
-              <div className="work-stack">
-                {work.stack.slice(0, 3).map((tech) => (
-                  <span key={tech}>{tech}</span>
-                ))}
+                </button>
+                <p className="story-description">{work.description}</p>
+                <ol className="story-steps">
+                  {storyNotes[work.id].steps.map((step, index) => (
+                    <li key={step}>
+                      <span className="mono">0{index + 1}</span>
+                      {step}
+                    </li>
+                  ))}
+                </ol>
+                <div className="work-stack">
+                  {work.stack.slice(0, 3).map((tech) => (
+                    <span key={tech}>{tech}</span>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="text-link story-open action-button"
+                  onClick={() => setSelected(work)}
+                >
+                  Open the build notes
+                </button>
               </div>
               <button
                 type="button"
-                className="text-link story-open action-button"
+                className="project-preview"
+                style={{ "--project-bg": work.color } as CSSProperties}
                 onClick={() => setSelected(work)}
+                aria-haspopup="dialog"
               >
-                Open the build notes
-              </button>
-            </div>
-            <button
-              type="button"
-              className="project-preview"
-              style={{ "--project-bg": work.color } as CSSProperties}
-              onClick={() => setSelected(work)}
-              aria-haspopup="dialog"
-            >
-              <span className="sr-only">
-                Explore {work.name} project details
-              </span>
-              <span className="story-motif" aria-hidden="true">
-                {storyNotes[work.id].motif}
-              </span>
-              {previewLabel(work) && (
-                <span className="preview-label mono" aria-hidden="true">
-                  {previewLabel(work)}
+                <span className="sr-only">
+                  Explore {work.name} project details
                 </span>
-              )}
-              <div className="preview-window" aria-hidden="true">
-                <div className="window-bar" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                  <span>{work.name.toLowerCase().replaceAll(" ", "-")}</span>
-                </div>
-                <div
-                  className={
-                    work.video ? "preview-image video-preview" : "preview-image"
-                  }
-                >
-                  {work.video ? (
-                    <>
+                <span className="story-motif" aria-hidden="true">
+                  {storyNotes[work.id].motif}
+                </span>
+                {previewLabel(work) && (
+                  <span className="preview-label mono" aria-hidden="true">
+                    {previewLabel(work)}
+                  </span>
+                )}
+                <div className="preview-window" aria-hidden="true">
+                  <div className="window-bar" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <span>{work.name.toLowerCase().replaceAll(" ", "-")}</span>
+                  </div>
+                  <div
+                    className={
+                      work.video ? "preview-image video-preview" : "preview-image"
+                    }
+                  >
+                    {work.video ? (
+                      <>
+                        <Image
+                          className="video-preview-backdrop"
+                          src={work.image}
+                          alt=""
+                          fill
+                          sizes="(max-width: 700px) 90vw, 43vw"
+                        />
+                        <ProjectVideoPreview work={work} motion={motion} />
+                      </>
+                    ) : (
                       <Image
-                        className="video-preview-backdrop"
                         src={work.image}
-                        alt=""
+                        alt={`${work.name} ${work.imageType.toLowerCase()}`}
                         fill
                         sizes="(max-width: 700px) 90vw, 43vw"
                       />
-                      <ProjectVideoPreview work={work} motion={motion} />
-                    </>
-                  ) : (
-                    <Image
-                      src={work.image}
-                      alt={`${work.name} ${work.imageType.toLowerCase()}`}
-                      fill
-                      sizes="(max-width: 700px) 90vw, 43vw"
-                    />
-                  )}
+                    )}
+                  </div>
                 </div>
-              </div>
-              <span className="preview-open" aria-hidden="true">
-                Explore project
-              </span>
-              <span className="preview-index mono" aria-hidden="true">
-                {String(selectedWork.indexOf(work) + 1).padStart(2, "0")}
-              </span>
-              <span className="story-outcome" aria-hidden="true">
-                {work.outcome}
-              </span>
-            </button>
-          </article>
-        ))}
+                <span className="preview-open" aria-hidden="true">
+                  Explore project
+                </span>
+                <span className="preview-index mono" aria-hidden="true">
+                  {String(selectedWork.indexOf(work) + 1).padStart(2, "0")}
+                </span>
+                <span className="story-outcome" aria-hidden="true">
+                  {work.outcome}
+                </span>
+              </button>
+            </article>
+          ))}
+        </div>
       </div>
       <dialog
         ref={dialog}

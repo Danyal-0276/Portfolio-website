@@ -1,0 +1,74 @@
+.journey {
+  --journey-axis: 28px;
+  --journey-line: #598bff;
+  --journey-guide: #8192ab;
+  position: relative;
+  isolation: isolate;
+}
+
+.rail {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--journey-axis) - 8px);
+  z-index: 2;
+  width: 16px;
+  height: 100%;
+  pointer-events: none;
+}
+
+.guide {
+  stroke: var(--journey-guide);
+  stroke-width: 1.5;
+  opacity: .54;
+}
+
+.progress {
+  stroke: var(--journey-line);
+  stroke-width: 2.5;
+}
+
+.station {
+  position: absolute;
+  top: clamp(70px, 19%, 145px);
+  left: var(--journey-axis);
+  z-index: 3;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--journey-line);
+  border-radius: 50%;
+  background: var(--journey-line);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.station::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 2px);
+  width: 12px;
+  height: 1px;
+  background: var(--journey-line);
+}
+
+.station[data-reached="false"] {
+  border-color: var(--journey-guide);
+  background: #f1f5fc;
+}
+
+.station[data-reached="false"]::after {
+  background: var(--journey-guide);
+}
+
+@media (max-width: 1100px) {
+  .journey { --journey-axis: 15px; }
+  .station::after { width: 7px; }
+}
+
+@media (max-width: 800px) {
+  .journey { --journey-axis: 10px; }
+  .rail { width: 12px; left: calc(var(--journey-axis) - 6px); }
+  .progress { stroke-width: 2; }
+  .station { top: 52px; width: 8px; height: 8px; }
+  .station::after { width: 4px; }
+}

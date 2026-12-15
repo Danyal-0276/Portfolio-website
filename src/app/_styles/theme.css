@@ -345,7 +345,6 @@ h2 {
   background: var(--yellow);
   color: var(--ink);
   padding-block: 20px;
-  transform: rotate(-1deg);
   width: 102%;
   margin-left: -1%;
 }

@@ -114,7 +114,7 @@ export function SkillsSection({ motion }: { motion: boolean }) {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Find a skill — Python, React, RAG…"
+              placeholder="Find a skill like Python, React, or RAG"
               aria-label="Search skills"
             />
             {query && (

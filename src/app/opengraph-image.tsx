@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Danyal Tanveer — Full-Stack Developer and AI/ML Engineer";
+export const alt = "Danyal Tanveer, full-stack developer and AI/ML engineer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
