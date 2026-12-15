@@ -1,7 +1,7 @@
 /* Individual transforms preserve GSAP entrances and the contact badge's rotation. */
 @media (prefers-reduced-motion: no-preference) {
   html:not(.motion-off) .portfolio :is(
-    button:not(.id-card), .action-button, .header-hello, .main-nav a,
+    button:not(.id-card, .folder-trigger), .action-button, .header-hello, .main-nav a,
     .hero-contact-orbit, .contact-arrow, .dialog-link, .folder-repo, .resume-downloads a, .back-top
   ) {
     transition: translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -10,7 +10,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
     html:not(.motion-off) .portfolio :is(
-      button:not(.id-card), .action-button, .header-hello, .main-nav a,
+      button:not(.id-card, .folder-trigger), .action-button, .header-hello, .main-nav a,
       .hero-contact-orbit, .contact-arrow, .dialog-link, .folder-repo, .resume-downloads a, .back-top
     ):not(:disabled):not([aria-disabled="true"]):hover {
       translate: 0 -2px !important;
@@ -19,7 +19,7 @@
     }
   }
   html:not(.motion-off) .portfolio :is(
-    button:not(.id-card), .action-button, .header-hello, .main-nav a,
+    button:not(.id-card, .folder-trigger), .action-button, .header-hello, .main-nav a,
     .hero-contact-orbit, .contact-arrow, .dialog-link, .folder-repo, .resume-downloads a, .back-top
   ):not(:disabled):not([aria-disabled="true"]):active {
     translate: 0 1px !important;
