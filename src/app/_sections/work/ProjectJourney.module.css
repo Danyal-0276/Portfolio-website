@@ -1,7 +1,7 @@
 .journey {
   --journey-axis: 28px;
-  --journey-line: #598bff;
-  --journey-guide: #8192ab;
+  --journey-line: #fffbed;
+  --journey-guide: #17213a;
   position: relative;
   isolation: isolate;
 }
@@ -25,6 +25,7 @@
 .progress {
   stroke: var(--journey-line);
   stroke-width: 2.5;
+  filter: drop-shadow(0 0 1px #111217);
 }
 
 .station {
@@ -37,6 +38,7 @@
   border: 2px solid var(--journey-line);
   border-radius: 50%;
   background: var(--journey-line);
+  box-shadow: 0 0 0 1px #11121780;
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -49,6 +51,7 @@
   width: 12px;
   height: 1px;
   background: var(--journey-line);
+  box-shadow: 0 0 0 1px #11121780;
 }
 
 .station[data-reached="false"] {

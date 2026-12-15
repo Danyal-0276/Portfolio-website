@@ -5,11 +5,11 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import styles from "./ProjectJourney.module.css";
+import journeyStyles from "./ProjectJourney.module.css";
+import styles from "./ProjectGallery.module.css";
 import {
   selectedWork,
   type Work,
-  type WorkCategory,
 } from "@/data/selected-work";
 
 const filters = [
@@ -19,104 +19,18 @@ const filters = [
   "AI & ML",
   "Mobile",
 ] as const;
-const storyNotes: Record<
-  string,
-  { question: string; steps: string[]; motif: string }
-> = {
-  "channel-scout": {
-    question: "What if finding the right creators took less searching and more judgment?",
-    steps: ["Discover qualified channels", "Draft from real evidence", "Review before sending"],
-    motif: "DISCOVER. REVIEW. CONNECT.",
-  },
-  trak: {
-    question: "What if your feed helped you question what you read?",
-    steps: ["Collect the news", "Test its credibility", "Make it personal"],
-    motif: "QUESTION THE FEED.",
-  },
-  feastly: {
-    question: "How do four different people share one smooth delivery?",
-    steps: [
-      "Find your next meal",
-      "Connect the kitchen",
-      "Follow the last mile",
-    ],
-    motif: "ORDER. MOVE. DELIVER.",
-  },
-  archive: {
-    question: "What if an entire fictional world could answer back?",
-    steps: [
-      "Turn books into vectors",
-      "Retrieve the right context",
-      "Stream a grounded answer",
-    ],
-    motif: "ENTER THE ARCHIVE.",
-  },
-  pos: {
-    question: "What actually keeps a restaurant moving during the rush?",
-    steps: [
-      "One shared API",
-      "Three connected consoles",
-      "Two real restaurant clients",
-    ],
-    motif: "BUILT FOR THE RUSH.",
-  },
-  shopora: {
-    question: "What makes the journey from discovery to checkout feel simple?",
-    steps: [
-      "Discover something good",
-      "Keep the cart in sync",
-      "Confirm the payment",
-    ],
-    motif: "FIND. WANT. CHECKOUT.",
-  },
-  orbit: {
-    question: "Can a music player feel personal without needing a connection?",
-    steps: [
-      "Your local library",
-      "Your own playlists",
-      "Playback that stays with you",
-    ],
-    motif: "YOUR MUSIC. YOUR ORBIT.",
-  },
-  smishguard: {
-    question: "Can an SMS warning explain enough to help someone act safely?",
-    steps: [
-      "Read with permission",
-      "Check locally and online",
-      "Explain the safer next step",
-    ],
-    motif: "SPOT THE SIGNAL.",
-  },
-  "thrift-gnz": {
-    question:
-      "How do you sell one-off pairs without selling the same shoe twice?",
-    steps: [
-      "Show every angle",
-      "Reserve stock atomically",
-      "Give sellers clear control",
-    ],
-    motif: "ONE PAIR. ONE ORDER.",
-  },
-  "huzaifa-portfolio": {
-    question:
-      "How can a portfolio turn outreach experience into a clear conversation?",
-    steps: [
-      "Lead with positioning",
-      "Show the outreach process",
-      "Make contact effortless",
-    ],
-    motif: "FIND. REACH. CONVERT.",
-  },
-  "maham-portfolio": {
-    question:
-      "How do years of education, leadership, and photographs become one story?",
-    steps: [
-      "Frame the journey",
-      "Connect each chapter",
-      "Let the archive move",
-    ],
-    motif: "A STORY IN MOTION.",
-  },
+const chapterTones: Record<string, string> = {
+  "channel-scout": "blue",
+  trak: "purple",
+  feastly: "peach",
+  archive: "forest",
+  pos: "lime",
+  shopora: "yellow",
+  orbit: "aqua",
+  smishguard: "cobalt",
+  "thrift-gnz": "pink",
+  "huzaifa-portfolio": "lilac",
+  "maham-portfolio": "sky",
 };
 
 function ProjectVideoPreview({
@@ -173,7 +87,7 @@ function ProjectVideoPreview({
 function previewLabel(work: Work) {
   if (work.imageType === "Project artwork") return "Project artwork";
   if (work.video) return "Product video";
-  return work.imageType === "Screenshot" ? "Product screenshot" : null;
+  return work.imageType === "Screenshot" ? "Product screenshot" : "Interface concept";
 }
 
 function imageCaption(work: Work) {
@@ -235,76 +149,86 @@ function ProjectDialogMedia({ work }: { work: Work }) {
 export function ProjectGallery({ motion }: { motion: boolean }) {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All work");
   const [selected, setSelected] = useState<Work | null>(null);
-  const [storyScroll, setStoryScroll] = useState({
-    value: 0,
-    scrollable: true,
-  });
+  const [activeId, setActiveId] = useState(selectedWork[0].id);
   const gallery = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const navigator = useRef<HTMLDivElement>(null);
   const storyIndex = useRef<HTMLElement>(null);
   const journey = useRef<HTMLDivElement>(null);
   const journeyLine = useRef<SVGLineElement>(null);
-  const visible = selectedWork.filter(
-    (work) =>
-      filter === "All work" || work.category === (filter as WorkCategory),
-  );
+  const visible = selectedWork.filter((work) => filter === "All work" || work.category === filter);
+  const activeIndex = Math.max(0, visible.findIndex((work) => work.id === activeId));
+  const active = visible[activeIndex];
 
-  useGSAP(
-    () => {
-      const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
-      if (
-        motion &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
-        const mm = gsap.matchMedia();
-        mm.add(
-          "(min-width: 801px) and (prefers-reduced-motion: no-preference)",
-          () => {
-            gsap.utils
-              .toArray<HTMLElement>(".work-card")
-              .forEach((chapter, index) => {
-                gsap.fromTo(
-                  chapter.querySelector(".preview-window"),
-                  { rotation: index % 2 ? 8 : -8, y: 60, scale: 0.88 },
-                  {
-                    rotation: 0,
-                    y: -30,
-                    scale: 1,
-                    ease: "none",
-                    scrollTrigger: {
-                      trigger: chapter,
-                      start: "top bottom",
-                      end: "bottom top",
-                      scrub: 1,
-                    },
-                  },
-                );
-                gsap.fromTo(
-                  chapter.querySelector(".story-motif"),
-                  { xPercent: 12 },
-                  {
-                    xPercent: -12,
-                    ease: "none",
-                    scrollTrigger: {
-                      trigger: chapter,
-                      start: "top bottom",
-                      end: "bottom top",
-                      scrub: 1,
-                    },
-                  },
-                );
-              });
-          },
-        );
-        return () => {
-          cancelAnimationFrame(frame);
-          mm.revert();
-        };
+  useEffect(() => {
+    const track = journey.current;
+    const controls = navigator.current;
+    if (!track || !controls) return;
+
+    const chapters = Array.from(track.querySelectorAll<HTMLElement>("[data-work-chapter]"));
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const marker = Math.max(controls.getBoundingClientRect().bottom, window.innerHeight * .32) + 16;
+      let current = chapters[0];
+      for (const chapter of chapters) {
+        if (chapter.getBoundingClientRect().top > marker) break;
+        current = chapter;
       }
-      return () => cancelAnimationFrame(frame);
-    },
-    { scope: gallery, dependencies: [filter, motion], revertOnUpdate: true },
-  );
+      if (current?.dataset.workChapter) setActiveId(current.dataset.workChapter);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const resize = new ResizeObserver(schedule);
+    resize.observe(track);
+    resize.observe(controls);
+    window.addEventListener("scroll", schedule, { passive: true });
+    schedule();
+
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      window.removeEventListener("scroll", schedule);
+    };
+  }, [filter]);
+
+  useEffect(() => {
+    const index = storyIndex.current;
+    const link = index?.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!index || !link) return;
+    const target = link.offsetLeft + (link.offsetWidth - index.clientWidth) / 2;
+    index.scrollTo({ left: target, behavior: motion ? "smooth" : "instant" });
+  }, [activeIndex, filter, motion]);
+
+  function goToChapter(position: number) {
+    const chapter = visible[position];
+    if (!chapter) return;
+    setActiveId(chapter.id);
+    document.getElementById(`chapter-${chapter.id}`)?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+
+  useGSAP(() => {
+    const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
+    if (!motion) return () => cancelAnimationFrame(frame);
+
+    const media = gsap.matchMedia();
+    media.add("(min-width: 801px) and (prefers-reduced-motion: no-preference)", () => {
+      gsap.utils.toArray<HTMLElement>("[data-work-preview]", gallery.current).forEach((preview, index) => {
+        gsap.fromTo(preview, { y: 22, rotation: index % 2 ? 1.5 : -1.5 }, {
+          y: -16,
+          rotation: 0,
+          ease: "none",
+          scrollTrigger: { trigger: preview.closest("article") ?? preview, start: "top bottom", end: "bottom top", scrub: 1 },
+        });
+      });
+    });
+
+    return () => {
+      cancelAnimationFrame(frame);
+      media.revert();
+    };
+  }, { scope: gallery, dependencies: [filter, motion], revertOnUpdate: true });
 
   useGSAP(() => {
     if (!motion || !journey.current || !journeyLine.current) return;
@@ -372,56 +296,13 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
     };
   }, [selected]);
 
-  useEffect(() => {
-    const index = storyIndex.current;
-    if (!index) return;
-
-    index.scrollLeft = 0;
-    const update = () => {
-      const max = Math.max(0, index.scrollWidth - index.clientWidth);
-      setStoryScroll({
-        value: max ? Math.round((index.scrollLeft / max) * 1000) : 0,
-        scrollable: max > 1,
-      });
-    };
-    const frame = requestAnimationFrame(update);
-    const resize = new ResizeObserver(update);
-    resize.observe(index);
-    index.addEventListener("scroll", update, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      resize.disconnect();
-      index.removeEventListener("scroll", update);
-    };
-  }, [filter]);
-
-  const setStoryPosition = (value: number) => {
-    const index = storyIndex.current;
-    if (!index) return;
-    const max = Math.max(0, index.scrollWidth - index.clientWidth);
-    index.scrollLeft = (value / 1000) * max;
-  };
-
-  const nudgeStoryIndex = (direction: -1 | 1) => {
-    const index = storyIndex.current;
-    if (!index) return;
-    index.scrollBy({
-      left: direction * Math.max(260, index.clientWidth * 0.7),
-      behavior: motion ? "smooth" : "auto",
-    });
-  };
-
-  const storyPosition =
-    visible.length > 1
-      ? Math.round((storyScroll.value / 1000) * (visible.length - 1)) + 1
-      : 1;
   const selectedNumber = selected
     ? String(selectedWork.indexOf(selected) + 1).padStart(2, "0")
     : "";
 
   return (
     <>
-      <div className="work-toolbar">
+      <div className={`work-toolbar ${styles.toolbar}`}>
         <div className="work-filters" role="group" aria-label="Filter projects">
           {filters.map((item) => (
             <button
@@ -435,85 +316,67 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
               <sup>
                 {item === "All work"
                   ? selectedWork.length
-                  : selectedWork.filter((work) => work.category === item)
-                      .length}
+                  : selectedWork.filter((work) => work.category === item).length}
               </sup>
             </button>
           ))}
         </div>
-        <span className="mono work-counter" aria-live="polite">
-          {String(visible.length).padStart(2, "0")} projects
-        </span>
+        <span className="work-counter" aria-live="polite">{visible.length} projects</span>
       </div>
-      <div className="work-grid" ref={gallery}>
-        <div className="story-index-shell">
-          <nav
-            ref={storyIndex}
-            className="story-index"
-            aria-label="Jump to a project chapter"
-          >
+      <div className={styles.gallery} ref={gallery}>
+        <div className={styles.navigator} ref={navigator} data-tone={chapterTones[active.id]}>
+          <nav className={styles.index} ref={storyIndex} aria-label="Project chapters">
             {visible.map((work) => (
-              <a key={work.id} href={`#chapter-${work.id}`}>
-                <span className="mono">
-                  {String(selectedWork.indexOf(work) + 1).padStart(2, "0")}
-                </span>
+              <a
+                key={work.id}
+                href={`#chapter-${work.id}`}
+                aria-current={active.id === work.id ? "location" : undefined}
+              >
                 {work.name}
-
               </a>
             ))}
           </nav>
-          {storyScroll.scrollable && (
-            <div className="story-slider">
-              <button
-                type="button"
-                className="story-slider-button"
-                onClick={() => nudgeStoryIndex(-1)}
-                disabled={storyScroll.value <= 1}
-                aria-label="Scroll project index left"
-              >
-                <span aria-hidden="true">←</span>
-              </button>
-              <label className="story-slider-control">
-                <span className="mono">Drag to explore</span>
-                <input
-                  type="range"
-                  min="0"
-                  max="1000"
-                  step="1"
-                  value={storyScroll.value}
-                  onChange={(event) =>
-                    setStoryPosition(Number(event.target.value))
-                  }
-                  style={
-                    {
-                      "--story-range-progress": `${storyScroll.value / 10}%`,
-                    } as CSSProperties
-                  }
-                  aria-label="Project index scroll position"
-                />
-              </label>
-              <span className="story-slider-count mono" aria-live="polite">
-                {String(storyPosition).padStart(2, "0")} /{" "}
-                {String(visible.length).padStart(2, "0")}
-              </span>
-              <button
-                type="button"
-                className="story-slider-button"
-                onClick={() => nudgeStoryIndex(1)}
-                disabled={storyScroll.value >= 999}
-                aria-label="Scroll project index right"
-              >
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
-          )}
+          <div className={styles.controls}>
+            <button
+              type="button"
+              onClick={() => goToChapter(activeIndex - 1)}
+              disabled={activeIndex === 0}
+              aria-label="Previous project"
+            >
+              <span aria-hidden="true">←</span>
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={visible.length - 1}
+              step={1}
+              value={activeIndex}
+              disabled={visible.length < 2}
+              onChange={(event) => goToChapter(event.currentTarget.valueAsNumber)}
+              aria-label="Jump to project"
+              aria-valuetext={`${active.name}, ${activeIndex + 1} of ${visible.length}`}
+              style={{
+                "--chapter-count": Math.max(1, visible.length - 1),
+                "--chapter-progress": activeIndex / Math.max(1, visible.length - 1),
+              } as CSSProperties}
+            />
+            <span className={styles.position}>{activeIndex + 1} / {visible.length}</span>
+            <button
+              type="button"
+              onClick={() => goToChapter(activeIndex + 1)}
+              disabled={activeIndex === visible.length - 1}
+              aria-label="Next project"
+            >
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
-        <div className={styles.journey} ref={journey}>
-          <svg className={styles.rail} aria-hidden="true" focusable="false">
-            <line className={styles.guide} x1="50%" x2="50%" y1="0" y2="100%" />
+        <div className={journeyStyles.journey} ref={journey}>
+          <svg className={journeyStyles.rail} aria-hidden="true" focusable="false">
+            <line className={journeyStyles.guide} x1="50%" x2="50%" y1="0" y2="100%" />
             <line
               ref={journeyLine}
-              className={styles.progress}
+              className={journeyStyles.progress}
               x1="50%"
               x2="50%"
               y1="0"
@@ -525,109 +388,61 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
           </svg>
           {visible.map((work) => (
             <article
-              className={`work-card chapter-${work.id}`}
+              className={styles.chapter}
+              data-tone={chapterTones[work.id]}
+              data-work-chapter={work.id}
               id={`chapter-${work.id}`}
+              aria-labelledby={`title-${work.id}`}
               key={work.id}
             >
-              <span aria-hidden="true" className={styles.station} data-journey-station />
-              <div className="story-intro">
-                <span className="mono story-chapter">
-                  CHAPTER{" "}
-                  {String(selectedWork.indexOf(work) + 1).padStart(2, "0")} /{" "}
-                  {work.category} / {work.year}
-                </span>
-                <p className="story-question">{storyNotes[work.id].question}</p>
-                <button
-                  className="work-title"
-                  type="button"
-                  onClick={() => setSelected(work)}
-                >
-                  <h3>{work.name}</h3>
-
-                </button>
-                <p className="story-description">{work.description}</p>
-                <ol className="story-steps">
-                  {storyNotes[work.id].steps.map((step, index) => (
-                    <li key={step}>
-                      <span className="mono">0{index + 1}</span>
-                      {step}
-                    </li>
-                  ))}
-                </ol>
-                <div className="work-stack">
-                  {work.stack.slice(0, 3).map((tech) => (
-                    <span key={tech}>{tech}</span>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  className="text-link story-open action-button"
-                  onClick={() => setSelected(work)}
-                >
-                  Open the build notes
-                </button>
-              </div>
-              <button
-                type="button"
-                className="project-preview"
-                style={{ "--project-bg": work.color } as CSSProperties}
-                onClick={() => setSelected(work)}
-                aria-haspopup="dialog"
-              >
-                <span className="sr-only">
-                  Explore {work.name} project details
-                </span>
-                <span className="story-motif" aria-hidden="true">
-                  {storyNotes[work.id].motif}
-                </span>
-                {previewLabel(work) && (
-                  <span className="preview-label mono" aria-hidden="true">
-                    {previewLabel(work)}
-                  </span>
-                )}
-                <div className="preview-window" aria-hidden="true">
-                  <div className="window-bar" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                    <span>{work.name.toLowerCase().replaceAll(" ", "-")}</span>
-                  </div>
-                  <div
-                    className={
-                      work.video ? "preview-image video-preview" : "preview-image"
-                    }
+              <span aria-hidden="true" className={journeyStyles.station} data-journey-station />
+              <div className={styles.chapterInner}>
+                <div className={styles.copy}>
+                  <p className={styles.metadata}>
+                    <span>{work.category}</span>
+                    <span>{work.year}</span>
+                  </p>
+                  <h3 id={`title-${work.id}`}>{work.name}</h3>
+                  <p className={styles.description}>{work.description}</p>
+                  <ul className={styles.stack} aria-label="Built with">
+                    {work.stack.slice(0, 3).map((tech) => <li key={tech}>{tech}</li>)}
+                  </ul>
+                  <button
+                    type="button"
+                    className={styles.notes}
+                    aria-haspopup="dialog"
+                    onClick={() => setSelected(work)}
                   >
-                    {work.video ? (
-                      <>
-                        <Image
-                          className="video-preview-backdrop"
-                          src={work.image}
-                          alt=""
-                          fill
-                          sizes="(max-width: 700px) 90vw, 43vw"
-                        />
-                        <ProjectVideoPreview work={work} motion={motion} />
-                      </>
-                    ) : (
-                      <Image
-                        src={work.image}
-                        alt={`${work.name} ${work.imageType.toLowerCase()}`}
-                        fill
-                        sizes="(max-width: 700px) 90vw, 43vw"
-                      />
-                    )}
-                  </div>
+                    Read build notes
+                  </button>
                 </div>
-                <span className="preview-open" aria-hidden="true">
-                  Explore project
-                </span>
-                <span className="preview-index mono" aria-hidden="true">
-                  {String(selectedWork.indexOf(work) + 1).padStart(2, "0")}
-                </span>
-                <span className="story-outcome" aria-hidden="true">
-                  {work.outcome}
-                </span>
-              </button>
+                <div className={styles.visual}>
+                  <button
+                    type="button"
+                    className={styles.preview}
+                    onClick={() => setSelected(work)}
+                    aria-haspopup="dialog"
+                    aria-label={`Explore ${work.name} project details`}
+                    data-work-preview
+                  >
+                    <span className={styles.browser} aria-hidden="true">
+                      <span><i /><i /><i /></span>
+                      {previewLabel(work)}
+                    </span>
+                    <span className={`${styles.media} preview-image${work.video ? " video-preview" : ""}`} aria-hidden="true">
+                      {work.video ? (
+                        <>
+                          <Image className="video-preview-backdrop" src={work.image} alt="" fill sizes="(max-width: 800px) 100vw, 54vw" />
+                          <ProjectVideoPreview work={work} motion={motion} />
+                        </>
+                      ) : (
+                        <Image src={work.image} alt="" fill sizes="(max-width: 800px) 100vw, 54vw" />
+                      )}
+                    </span>
+                  </button>
+                  <p className={styles.outcome}>{work.outcome}</p>
+                </div>
+              </div>
             </article>
           ))}
         </div>
