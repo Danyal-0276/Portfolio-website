@@ -334,6 +334,12 @@
   display: block;
   position: relative;
   aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+.mediaContent {
+  position: absolute;
+  inset: 0;
 }
 
 .outcome {

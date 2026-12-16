@@ -20,6 +20,27 @@ const filters = [
   "AI & ML",
   "Mobile",
 ] as const;
+type PreviewMotion = {
+  frame?: gsap.TweenVars;
+  media?: gsap.TweenVars;
+  mask?: string;
+  layered?: boolean;
+};
+
+const previewMotion: Record<string, PreviewMotion> = {
+  "channel-scout": { frame: { y: 14 }, media: { scale: .76 } },
+  trak: { frame: { x: -86, y: 18 } },
+  feastly: { frame: { y: 26 }, mask: "inset(100% 0% 0% 0%)", layered: true },
+  archive: { mask: "inset(0% 49% 0% 49%)", media: { scale: 1.08 } },
+  pos: { frame: { y: 36, rotation: -6, scale: .94 } },
+  shopora: { frame: { x: 32, y: 12 }, mask: "inset(0% 100% 0% 0%)" },
+  orbit: { frame: { y: 25, scale: .81, transformOrigin: "center bottom" } },
+  smishguard: { mask: "inset(0% 0% 100% 0%)" },
+  "thrift-gnz": { media: { xPercent: 12, scale: 1.19 } },
+  "huzaifa-portfolio": { frame: { x: 68, y: -31, rotation: 2 } },
+  "maham-portfolio": { frame: { y: 19 }, media: { opacity: .38, scale: 1.1, yPercent: 8 } },
+};
+
 function ProjectVideoPreview({
   work,
   motion,
@@ -217,14 +238,17 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
         });
       });
 
-      gsap.utils.toArray<HTMLElement>("[data-work-chapter]", gallery.current).forEach((chapter, index) => {
+      gsap.utils.toArray<HTMLElement>("[data-work-chapter]", gallery.current).forEach((chapter) => {
         const heading = chapter.querySelector("[data-work-heading]");
         const accent = chapter.querySelector("[data-work-title-accent]");
         const summary = chapter.querySelector("[data-work-summary]");
         const visual = chapter.querySelector("[data-work-visual]");
         const preview = chapter.querySelector("[data-work-preview]");
         const outcome = chapter.querySelector("[data-work-outcome]");
-        const direction = index % 2 === 0 ? 1 : -1;
+        const chrome = chapter.querySelector("[data-work-chrome]");
+        const mediaFrame = chapter.querySelector("[data-work-media-frame]");
+        const mediaContent = chapter.querySelector("[data-work-media-content]");
+        const effect = previewMotion[chapter.dataset.workChapter ?? ""] ?? {};
 
         gsap.timeline({
           scrollTrigger: { trigger: chapter, start: "top 94%", end: "top 27%", scrub: .35 },
@@ -238,18 +262,30 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
           .from(accent, { scaleX: 0, duration: .45, ease: "power2.out" }, .24)
           .from(summary, { y: 14, duration: .52, ease: "power2.out" }, .38);
 
-        gsap.timeline({
+        const scene = gsap.timeline({
           scrollTrigger: { trigger: visual, start: "top 94%", end: "top 38%", scrub: .4 },
-        })
-          .from(preview, {
-            x: desktop ? direction * 38 : 0,
-            y: desktop ? 42 : 21,
-            rotation: desktop ? direction * 3 : 0,
-            scale: desktop ? .91 : .965,
-            duration: .8,
-            ease: "power2.out",
-          })
-          .from(outcome, { y: 12, duration: .42, ease: "power2.out" }, .45);
+        });
+        const frame = effect.frame ?? { y: 22 };
+        scene.fromTo(preview, {
+          ...frame,
+          ...(desktop ? {} : { x: 0, y: Math.max(-22, Math.min(22, Number(frame.y ?? 0))), rotation: 0 }),
+        }, {
+          x: 0, y: 0, rotation: 0, scale: 1, duration: .8, ease: "power2.out",
+        }, 0);
+        if (effect.layered) {
+          scene.fromTo(chrome, { clipPath: "inset(100% 0% 0% 0%)" }, {
+            clipPath: "inset(0% 0% 0% 0%)", duration: .31, ease: "power2.out",
+          }, .04);
+        }
+        if (effect.mask) {
+          scene.fromTo(mediaFrame, { clipPath: effect.mask }, {
+            clipPath: "inset(0% 0% 0% 0%)", duration: .67, ease: "power2.out",
+          }, effect.layered ? .25 : .1);
+        }
+        if (effect.media) {
+          scene.fromTo(mediaContent, effect.media, { xPercent: 0, yPercent: 0, scale: 1, opacity: 1, duration: .83, ease: "power2.out" }, .06);
+        }
+        scene.from(outcome, { y: 12, duration: .42, ease: "power2.out" }, effect.layered ? .62 : .45);
       });
     });
 
@@ -472,19 +508,21 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
                     aria-label={`Explore ${work.name} project details`}
                     data-work-preview
                   >
-                    <span className={styles.browser} aria-hidden="true">
+                    <span className={styles.browser} data-work-chrome aria-hidden="true">
                       <span><i /><i /><i /></span>
                       {previewLabel(work)}
                     </span>
-                    <span className={`${styles.media} preview-image${work.video ? " video-preview" : ""}`} aria-hidden="true">
-                      {work.video ? (
-                        <>
-                          <Image className="video-preview-backdrop" src={work.image} alt="" fill sizes="(max-width: 800px) 100vw, 54vw" />
-                          <ProjectVideoPreview work={work} motion={motion} />
-                        </>
-                      ) : (
-                        <Image src={work.image} alt="" fill sizes="(max-width: 800px) 100vw, 54vw" />
-                      )}
+                    <span className={`${styles.media} preview-image${work.video ? " video-preview" : ""}`} data-work-media-frame aria-hidden="true">
+                      <span className={styles.mediaContent} data-work-media-content>
+                        {work.video ? (
+                          <>
+                            <Image className="video-preview-backdrop" src={work.image} alt="" fill sizes="(max-width: 800px) 100vw, 54vw" />
+                            <ProjectVideoPreview work={work} motion={motion} />
+                          </>
+                        ) : (
+                          <Image src={work.image} alt="" fill sizes="(max-width: 800px) 100vw, 54vw" />
+                        )}
+                      </span>
                     </span>
                   </button>
                   <p className={styles.outcome} data-work-outcome>{work.outcome}</p>
