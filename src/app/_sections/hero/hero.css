@@ -1,4 +1,9 @@
-:root { --page-gutter: 10px; --site-header-height: 68px; --site-header-inset: 6px; }
+:root {
+  --page-gutter: 10px;
+  --site-header-height: 68px;
+  --site-header-inset: 6px;
+  --site-header-slide: .34s cubic-bezier(.22, .7, .25, 1);
+}
 
 /* Shared edges keep the navigation and hero frame exactly aligned. */
 .site-header {
@@ -30,13 +35,17 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .portfolio:not(.motion-paused) .site-header {
-    transition: transform .34s cubic-bezier(.22, .7, .25, 1), opacity .24s ease,
+    transition: transform var(--site-header-slide), opacity .24s ease,
       background-color .3s, color .3s, border-color .3s;
   }
   .portfolio:not(.motion-paused) .site-header[data-scroll-hidden]:not(:has(:focus-visible)) {
     transform: translateY(calc(-100% - var(--site-header-inset) - 4px));
     opacity: 0;
     pointer-events: none;
+  }
+
+  .portfolio:not(.motion-paused) .site-header[data-scroll-hidden]:not(:has(:focus-visible)) + #main-content {
+    --site-header-stack-height: 0px;
   }
 }
 .site-header[data-theme="dark"] { --nav-surface: #101116; --nav-ink: #f7f7f2; --nav-pill: #23252d; --nav-line: #383b46; --nav-active: var(--yellow); --nav-active-ink: #101116; }
@@ -54,6 +63,7 @@
 .site-header[data-theme="dark"] .brand-logo img, .site-footer .brand-logo { filter: invert(1); }
 
 #main-content {
+  --site-header-stack-height: calc(var(--site-header-height) + 6px);
   --hero-ticker-tilt: 1deg;
   --hero-ticker-overlap: calc(50vw * tan(var(--hero-ticker-tilt)) + 1px);
 }

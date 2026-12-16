@@ -183,12 +183,14 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
     const resize = new ResizeObserver(schedule);
     resize.observe(track);
     resize.observe(controls);
+    controls.addEventListener("transitionend", schedule);
     window.addEventListener("scroll", schedule, { passive: true });
     schedule();
 
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
+      controls.removeEventListener("transitionend", schedule);
       window.removeEventListener("scroll", schedule);
     };
   }, [filter]);
@@ -295,6 +297,11 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
       document.body.style.overflow = previousOverflow;
     };
   }, [selected]);
+
+  function closeProject() {
+    dialog.current?.close();
+    setSelected(null);
+  }
 
   const selectedNumber = selected
     ? String(selectedWork.indexOf(selected) + 1).padStart(2, "0")
@@ -451,9 +458,12 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
         ref={dialog}
         className="project-dialog"
         aria-labelledby="project-dialog-title"
-        onClose={() => setSelected(null)}
+        onCancel={(event) => {
+          event.preventDefault();
+          closeProject();
+        }}
         onClick={(event) => {
-          if (event.target === event.currentTarget) dialog.current?.close();
+          if (event.target === event.currentTarget) closeProject();
         }}
       >
         {selected && (
@@ -470,7 +480,7 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
                 type="button"
                 className="dialog-close"
                 aria-label="Close project details"
-                onClick={() => dialog.current?.close()}
+                onClick={closeProject}
               >
                 ×
               </button>
