@@ -249,7 +249,7 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
             duration: .8,
             ease: "power2.out",
           })
-          .from(outcome, { y: 12, opacity: .62, duration: .42, ease: "power2.out" }, .45);
+          .from(outcome, { y: 12, duration: .42, ease: "power2.out" }, .45);
       });
     });
 

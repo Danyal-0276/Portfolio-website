@@ -325,19 +325,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .portfolio:not(.motion-paused) .experiment-folder::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: auto 0 0;
-  height: 3px;
-  background: var(--project-accent);
-  transform: scaleX(var(--folder-scroll-progress, 1));
-  transform-origin: left;
-  pointer-events: none;
-}
-
-.experiment-folder::after {
+  .portfolio:not(.motion-paused) .experiment-folder::after {
     transition: opacity .28s ease;
   }
 
