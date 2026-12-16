@@ -202,29 +202,54 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
     if (!motion) return () => cancelAnimationFrame(frame);
 
     const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
+    media.add({
+      motionAllowed: "(prefers-reduced-motion: no-preference)",
+      desktop: "(min-width: 801px)",
+    }, ({ conditions }) => {
+      if (!conditions?.motionAllowed) return;
+      const { desktop } = conditions;
+
       gsap.utils.toArray<HTMLElement>("[data-project-divider]", gallery.current).forEach((line) => {
         gsap.from(line, {
           scaleX: 0,
           ease: "none",
-          scrollTrigger: {
-            trigger: line,
-            start: "top 92%",
-            end: "top 48%",
-            scrub: true,
-          },
+          scrollTrigger: { trigger: line, start: "top 92%", end: "top 48%", scrub: true },
         });
       });
-    });
 
-    media.add("(min-width: 801px) and (prefers-reduced-motion: no-preference)", () => {
-      gsap.utils.toArray<HTMLElement>("[data-work-preview]", gallery.current).forEach((preview, index) => {
-        gsap.fromTo(preview, { y: 22, rotation: index % 2 ? 1.5 : -1.5 }, {
-          y: -16,
-          rotation: 0,
-          ease: "none",
-          scrollTrigger: { trigger: preview.closest("article") ?? preview, start: "top bottom", end: "bottom top", scrub: 1 },
-        });
+      gsap.utils.toArray<HTMLElement>("[data-work-chapter]", gallery.current).forEach((chapter, index) => {
+        const heading = chapter.querySelector("[data-work-heading]");
+        const accent = chapter.querySelector("[data-work-title-accent]");
+        const summary = chapter.querySelector("[data-work-summary]");
+        const visual = chapter.querySelector("[data-work-visual]");
+        const preview = chapter.querySelector("[data-work-preview]");
+        const outcome = chapter.querySelector("[data-work-outcome]");
+        const direction = index % 2 === 0 ? 1 : -1;
+
+        gsap.timeline({
+          scrollTrigger: { trigger: chapter, start: "top 94%", end: "top 27%", scrub: .35 },
+        })
+          .fromTo(heading, { y: desktop ? 30 : 18, clipPath: "inset(0 0 100% 0)" }, {
+            y: 0,
+            clipPath: "inset(-12% -5% -20% -5%)",
+            duration: .7,
+            ease: "power2.out",
+          })
+          .from(accent, { scaleX: 0, duration: .45, ease: "power2.out" }, .24)
+          .from(summary, { y: 14, duration: .52, ease: "power2.out" }, .38);
+
+        gsap.timeline({
+          scrollTrigger: { trigger: visual, start: "top 94%", end: "top 38%", scrub: .4 },
+        })
+          .from(preview, {
+            x: desktop ? direction * 38 : 0,
+            y: desktop ? 42 : 21,
+            rotation: desktop ? direction * 3 : 0,
+            scale: desktop ? .91 : .965,
+            duration: .8,
+            ease: "power2.out",
+          })
+          .from(outcome, { y: 12, opacity: .62, duration: .42, ease: "power2.out" }, .45);
       });
     });
 
@@ -423,8 +448,9 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
                     <span>{work.category}</span>
                     <span>{work.year}</span>
                   </p>
-                  <h3 id={`title-${work.id}`}>{work.name}</h3>
-                  <p className={styles.description}>{work.description}</p>
+                  <h3 id={`title-${work.id}`} data-work-heading>{work.name}</h3>
+                  <span className={styles.titleAccent} data-work-title-accent aria-hidden="true" />
+                  <p className={styles.description} data-work-summary>{work.description}</p>
                   <ul className={styles.stack} aria-label="Built with">
                     {work.stack.slice(0, 3).map((tech) => <li key={tech}>{tech}</li>)}
                   </ul>
@@ -437,7 +463,7 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
                     Read build notes
                   </button>
                 </div>
-                <div className={styles.visual}>
+                <div className={styles.visual} data-work-visual>
                   <button
                     type="button"
                     className={styles.preview}
@@ -461,7 +487,7 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
                       )}
                     </span>
                   </button>
-                  <p className={styles.outcome}>{work.outcome}</p>
+                  <p className={styles.outcome} data-work-outcome>{work.outcome}</p>
                 </div>
               </div>
             </article>

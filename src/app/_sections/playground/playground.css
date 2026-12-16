@@ -27,6 +27,18 @@
 }
 
 
+.experiment-folder::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--project-accent);
+  transform: scaleX(var(--folder-scroll-progress, 1));
+  transform-origin: left;
+  pointer-events: none;
+}
+
 .experiment-folder::after {
   content: "";
   position: absolute;
@@ -64,6 +76,8 @@
 
 .folder-symbol {
   grid-area: mark;
+  transform: translateY(calc((1 - var(--folder-scroll-progress, 1)) * 14px))
+    rotate(calc((1 - var(--folder-scroll-progress, 1)) * -24deg));
   display: grid;
   place-items: center;
   width: 40px;
@@ -311,7 +325,19 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .portfolio:not(.motion-paused) .experiment-folder::after {
+  .portfolio:not(.motion-paused) .experiment-folder::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--project-accent);
+  transform: scaleX(var(--folder-scroll-progress, 1));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.experiment-folder::after {
     transition: opacity .28s ease;
   }
 

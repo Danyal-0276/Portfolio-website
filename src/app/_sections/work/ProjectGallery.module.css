@@ -231,6 +231,16 @@
   overflow-wrap: anywhere;
 }
 
+.titleAccent {
+  display: block;
+  width: clamp(46px, 8vw, 98px);
+  height: 3px;
+  margin: 0 0 13px;
+  border-radius: 2px;
+  background: var(--project-accent);
+  transform-origin: left;
+}
+
 .description {
   max-width: 38ch;
   font-size: clamp(1rem, 1.5vw, 1.25rem);

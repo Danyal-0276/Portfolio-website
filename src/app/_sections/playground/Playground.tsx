@@ -2,9 +2,13 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { experiments } from "@/data/selected-work";
 import { projectPaletteStyle } from "../../_components/portfolio/projectPalette";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const wideLayout = "(min-width: 1060px)";
 const covers = [
@@ -15,7 +19,7 @@ const covers = [
   { mark: "Aa", tools: ["Java", "Firebase"] },
 ];
 
-export function Playground() {
+export function Playground({ motion }: { motion: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const hoverTimer = useRef<number | undefined>(undefined);
   const lastPointer = useRef("");
@@ -39,6 +43,32 @@ export function Playground() {
     const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => cancelAnimationFrame(frame);
   }, [active, wide]);
+
+  useGSAP(() => {
+    if (!motion || !root.current) return;
+    const media = gsap.matchMedia();
+    media.add({
+      motionAllowed: "(prefers-reduced-motion: no-preference)",
+      sideBySide: wideLayout,
+    }, ({ conditions }) => {
+      if (!conditions?.motionAllowed) return;
+
+      gsap.utils.toArray<HTMLElement>(".experiment-folder", root.current).forEach((folder, index) => {
+        const step = conditions.sideBySide ? index * 4 : 0;
+        gsap.fromTo(folder, { "--folder-scroll-progress": 0 }, {
+          "--folder-scroll-progress": 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: folder,
+            start: `top ${95 - step}%`,
+            end: `top ${54 - step}%`,
+            scrub: .3,
+          },
+        });
+      });
+    });
+    return () => media.revert();
+  }, { scope: root, dependencies: [motion], revertOnUpdate: true });
 
   function cancelHover() {
     window.clearTimeout(hoverTimer.current);

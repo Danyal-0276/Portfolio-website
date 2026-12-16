@@ -23,7 +23,7 @@ export function PlaygroundSection({ motion }: { motion: boolean }) {
           and ideas worth trying.
         </p>
       </div>
-      <Playground />
+      <Playground motion={motion} />
       <CertificateGallery motion={motion} />
     </section>
   );
