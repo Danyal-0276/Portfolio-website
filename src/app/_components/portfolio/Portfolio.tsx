@@ -35,7 +35,7 @@ export function Portfolio() {
         <WorkSection motion={motion} />
         <SkillsSection motion={motion} />
         <ToolkitSection motion={motion} />
-        <ResearchSection />
+        <ResearchSection motion={motion} />
         <PlaygroundSection motion={motion} />
         <ContactSection
           motion={motion}

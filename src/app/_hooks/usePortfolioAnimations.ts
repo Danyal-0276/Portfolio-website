@@ -52,17 +52,6 @@ export function usePortfolioAnimations<T extends HTMLElement>(
             },
           },
         );
-        gsap.from(".research-result", {
-          rotate: -5,
-          scale: 0.9,
-          duration: 1,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".research-section",
-            start: "top 75%",
-            once: true,
-          },
-        });
         gsap.utils
           .toArray<HTMLElement>(".section-heading h2, .contact-heading h2")
           .forEach((heading) => {

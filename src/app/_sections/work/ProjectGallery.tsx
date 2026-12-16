@@ -23,19 +23,19 @@ const filters = [
 type PreviewMotion = {
   frame?: gsap.TweenVars;
   media?: gsap.TweenVars;
-  mask?: string;
+  reveal?: "up" | "down" | "left" | "center";
   layered?: boolean;
 };
 
 const previewMotion: Record<string, PreviewMotion> = {
   "channel-scout": { frame: { y: 14 }, media: { scale: .76 } },
   trak: { frame: { x: -86, y: 18 } },
-  feastly: { frame: { y: 26 }, mask: "inset(100% 0% 0% 0%)", layered: true },
-  archive: { mask: "inset(0% 49% 0% 49%)", media: { scale: 1.08 } },
+  feastly: { frame: { y: 26 }, reveal: "up", layered: true },
+  archive: { reveal: "center", media: { scale: 1.08 } },
   pos: { frame: { y: 36, rotation: -6, scale: .94 } },
-  shopora: { frame: { x: 32, y: 12 }, mask: "inset(0% 100% 0% 0%)" },
+  shopora: { frame: { x: 32, y: 12 }, reveal: "left" },
   orbit: { frame: { y: 25, scale: .81, transformOrigin: "center bottom" } },
-  smishguard: { mask: "inset(0% 0% 100% 0%)" },
+  smishguard: { reveal: "down" },
   "thrift-gnz": { media: { xPercent: 12, scale: 1.19 } },
   "huzaifa-portfolio": { frame: { x: 68, y: -31, rotation: 2 } },
   "maham-portfolio": { frame: { y: 19 }, media: { opacity: .38, scale: 1.1, yPercent: 8 } },
@@ -64,7 +64,7 @@ function ProjectVideoPreview({
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) void element.play().catch(() => undefined);
+        if (entry.intersectionRatio >= 0.55) void element.play().catch(() => undefined);
         else element.pause();
       },
       { threshold: 0.55 },
@@ -246,24 +246,19 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
         const preview = chapter.querySelector("[data-work-preview]");
         const outcome = chapter.querySelector("[data-work-outcome]");
         const chrome = chapter.querySelector("[data-work-chrome]");
-        const mediaFrame = chapter.querySelector("[data-work-media-frame]");
+        const covers = chapter.querySelectorAll("[data-work-cover]");
         const mediaContent = chapter.querySelector("[data-work-media-content]");
         const effect = previewMotion[chapter.dataset.workChapter ?? ""] ?? {};
 
         gsap.timeline({
-          scrollTrigger: { trigger: chapter, start: "top 94%", end: "top 27%", scrub: .35 },
+          scrollTrigger: { trigger: chapter, start: "top 94%", end: "top 27%", scrub: .16 },
         })
-          .fromTo(heading, { y: desktop ? 30 : 18, clipPath: "inset(0 0 100% 0)" }, {
-            y: 0,
-            clipPath: "inset(-12% -5% -20% -5%)",
-            duration: .7,
-            ease: "power2.out",
-          })
+          .fromTo(heading, { yPercent: 105 }, { yPercent: 0, duration: .7, ease: "power2.out" })
           .from(accent, { scaleX: 0, duration: .45, ease: "power2.out" }, .24)
           .from(summary, { y: 14, duration: .52, ease: "power2.out" }, .38);
 
         const scene = gsap.timeline({
-          scrollTrigger: { trigger: visual, start: "top 94%", end: "top 38%", scrub: .4 },
+          scrollTrigger: { trigger: visual, start: "top 94%", end: "top 38%", scrub: .18 },
         });
         const frame = effect.frame ?? { y: 22 };
         scene.fromTo(preview, {
@@ -273,13 +268,18 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
           x: 0, y: 0, rotation: 0, scale: 1, duration: .8, ease: "power2.out",
         }, 0);
         if (effect.layered) {
-          scene.fromTo(chrome, { clipPath: "inset(100% 0% 0% 0%)" }, {
-            clipPath: "inset(0% 0% 0% 0%)", duration: .31, ease: "power2.out",
+          scene.fromTo(chrome, { y: -12, opacity: 0 }, {
+            y: 0, opacity: 1, duration: .31, ease: "power2.out",
           }, .04);
         }
-        if (effect.mask) {
-          scene.fromTo(mediaFrame, { clipPath: effect.mask }, {
-            clipPath: "inset(0% 0% 0% 0%)", duration: .67, ease: "power2.out",
+        if (effect.reveal) {
+          const vertical = effect.reveal === "up" || effect.reveal === "down";
+          gsap.set(covers, { visibility: "visible" });
+          scene.fromTo(covers, { xPercent: 0, yPercent: 0 }, {
+            xPercent: vertical ? 0 : (index: number) => effect.reveal === "center" && index === 1 ? 101 : -101,
+            yPercent: vertical ? effect.reveal === "up" ? -101 : 101 : 0,
+            duration: .67,
+            ease: "power2.out",
           }, effect.layered ? .25 : .1);
         }
         if (effect.media) {
@@ -484,7 +484,7 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
                     <span>{work.category}</span>
                     <span>{work.year}</span>
                   </p>
-                  <h3 id={`title-${work.id}`} data-work-heading>{work.name}</h3>
+                  <h3 id={`title-${work.id}`} className={styles.headingMask}><span data-work-heading>{work.name}</span></h3>
                   <span className={styles.titleAccent} data-work-title-accent aria-hidden="true" />
                   <p className={styles.description} data-work-summary>{work.description}</p>
                   <ul className={styles.stack} aria-label="Built with">
@@ -515,14 +515,17 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
                     <span className={`${styles.media} preview-image${work.video ? " video-preview" : ""}`} data-work-media-frame aria-hidden="true">
                       <span className={styles.mediaContent} data-work-media-content>
                         {work.video ? (
-                          <>
-                            <Image className="video-preview-backdrop" src={work.image} alt="" fill sizes="(max-width: 800px) 100vw, 54vw" />
-                            <ProjectVideoPreview work={work} motion={motion} />
-                          </>
+                          <ProjectVideoPreview work={work} motion={motion} />
                         ) : (
                           <Image src={work.image} alt="" fill sizes="(max-width: 800px) 100vw, 54vw" />
                         )}
                       </span>
+                      {previewMotion[work.id]?.reveal && (
+                        <span className={styles.covers} data-reveal-mode={previewMotion[work.id].reveal}>
+                          <span data-work-cover />
+                          {previewMotion[work.id].reveal === "center" && <span data-work-cover />}
+                        </span>
+                      )}
                     </span>
                   </button>
                   <p className={styles.outcome} data-work-outcome>{work.outcome}</p>
