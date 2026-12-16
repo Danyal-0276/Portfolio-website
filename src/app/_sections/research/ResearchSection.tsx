@@ -69,7 +69,7 @@ export function ResearchSection({ motion }: { motion: boolean }) {
     <section ref={root} id="research" className={`research-section ${styles.section}`} data-motion={motion} aria-labelledby="research-title">
       <div className={`shell ${styles.hero}`}>
         <div>
-          <h2 id="research-title" className={styles.heading}>
+          <h2 id="research-title" className={styles.heading} aria-label="Ask better questions. Test the answers.">
             <span className={styles.line}><span data-research-line>Ask better questions.</span></span>
             <span className={`${styles.line} ${styles.accent}`}><span data-research-line>Test the answers.</span></span>
           </h2>
