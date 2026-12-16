@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import journeyStyles from "./ProjectJourney.module.css";
 import styles from "./ProjectGallery.module.css";
+import { projectPaletteStyle } from "../../_components/portfolio/projectPalette";
 import {
   selectedWork,
   type Work,
@@ -19,20 +20,6 @@ const filters = [
   "AI & ML",
   "Mobile",
 ] as const;
-const chapterTones: Record<string, string> = {
-  "channel-scout": "blue",
-  trak: "purple",
-  feastly: "peach",
-  archive: "forest",
-  pos: "lime",
-  shopora: "yellow",
-  orbit: "aqua",
-  smishguard: "cobalt",
-  "thrift-gnz": "pink",
-  "huzaifa-portfolio": "lilac",
-  "maham-portfolio": "sky",
-};
-
 function ProjectVideoPreview({
   work,
   motion,
@@ -215,6 +202,21 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
     if (!motion) return () => cancelAnimationFrame(frame);
 
     const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.utils.toArray<HTMLElement>("[data-project-divider]", gallery.current).forEach((line) => {
+        gsap.from(line, {
+          scaleX: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: line,
+            start: "top 92%",
+            end: "top 48%",
+            scrub: true,
+          },
+        });
+      });
+    });
+
     media.add("(min-width: 801px) and (prefers-reduced-motion: no-preference)", () => {
       gsap.utils.toArray<HTMLElement>("[data-work-preview]", gallery.current).forEach((preview, index) => {
         gsap.fromTo(preview, { y: 22, rotation: index % 2 ? 1.5 : -1.5 }, {
@@ -331,7 +333,7 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
         <span className="work-counter" aria-live="polite">{visible.length} projects</span>
       </div>
       <div className={styles.gallery} ref={gallery}>
-        <div className={styles.navigator} ref={navigator} data-tone={chapterTones[active.id]}>
+        <div className={styles.navigator} ref={navigator} style={projectPaletteStyle(active.palette)}>
           <nav className={styles.index} ref={storyIndex} aria-label="Project chapters">
             {visible.map((work) => (
               <a
@@ -393,15 +395,27 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
               strokeDashoffset="0"
             />
           </svg>
-          {visible.map((work) => (
+          {visible.map((work, index) => (
             <article
               className={styles.chapter}
-              data-tone={chapterTones[work.id]}
+              style={projectPaletteStyle(work.palette)}
               data-work-chapter={work.id}
               id={`chapter-${work.id}`}
               aria-labelledby={`title-${work.id}`}
               key={work.id}
             >
+              {index > 0 && (
+                <div
+                  className={styles.colorDivider}
+                  style={{
+                    "--previous-background": visible[index - 1].palette.background,
+                    "--previous-accent": visible[index - 1].palette.accent,
+                  } as CSSProperties}
+                  aria-hidden="true"
+                >
+                  <span data-project-divider />
+                </div>
+              )}
               <span aria-hidden="true" className={journeyStyles.station} data-journey-station />
               <div className={styles.chapterInner}>
                 <div className={styles.copy}>
@@ -468,8 +482,8 @@ export function ProjectGallery({ motion }: { motion: boolean }) {
       >
         {selected && (
           <article
-            className="dialog-content"
-            style={{ "--dialog-accent": selected.color } as CSSProperties}
+            className={`dialog-content ${styles.details}`}
+            style={projectPaletteStyle(selected.palette)}
           >
             <div className="dialog-top">
               <span className="mono">

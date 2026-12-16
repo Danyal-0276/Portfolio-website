@@ -31,9 +31,10 @@
   "include": [
     "**/*.ts",
     "**/*.tsx",
+    ".next-channel-scout/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next-channel-scout/types/**/*.ts"
+    ".next-project-palette/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

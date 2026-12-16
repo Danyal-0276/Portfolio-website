@@ -16,31 +16,6 @@
   font-size: .65rem;
 }
 
-.navigator,
-.chapter {
-  --tone: var(--blue);
-  --tone-ink: #fff;
-  --action: var(--yellow);
-  --action-ink: var(--ink);
-}
-
-:is(.navigator, .chapter):is([data-tone="peach"], [data-tone="lime"], [data-tone="yellow"], [data-tone="aqua"], [data-tone="pink"], [data-tone="lilac"], [data-tone="sky"]) {
-  --tone-ink: var(--ink);
-  --action: var(--ink);
-  --action-ink: var(--paper);
-}
-
-:is(.navigator, .chapter)[data-tone="purple"] { --tone: #6438db; }
-:is(.navigator, .chapter)[data-tone="peach"] { --tone: #ff9d72; }
-:is(.navigator, .chapter)[data-tone="forest"] { --tone: #16463b; }
-:is(.navigator, .chapter)[data-tone="lime"] { --tone: #c8ed57; }
-:is(.navigator, .chapter)[data-tone="yellow"] { --tone: var(--yellow); }
-:is(.navigator, .chapter)[data-tone="aqua"] { --tone: #71decb; }
-:is(.navigator, .chapter)[data-tone="cobalt"] { --tone: #1447c8; }
-:is(.navigator, .chapter)[data-tone="pink"] { --tone: #ffa3c8; }
-:is(.navigator, .chapter)[data-tone="lilac"] { --tone: #d8ceff; }
-:is(.navigator, .chapter)[data-tone="sky"] { --tone: #a9d8ff; }
-
 .navigator {
   position: sticky;
   top: calc(var(--site-header-inset) + var(--site-header-stack-height));
@@ -48,7 +23,7 @@
   width: min(1600px, calc(100% - 64px));
   margin: 0 auto 20px;
   padding: 5px 9px 4px;
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--project-accent) 48%, var(--line));
   border-radius: 18px;
   background: var(--paper);
   box-shadow: 0 4px 12px #1112171a;
@@ -84,8 +59,8 @@
 }
 
 .index a[aria-current="location"] {
-  background: var(--tone);
-  color: var(--tone-ink);
+  background: var(--project-background);
+  color: var(--project-ink);
 }
 
 .controls {
@@ -122,7 +97,7 @@
   --track: repeating-linear-gradient(to right,
     transparent 0 calc(100% / var(--chapter-count) - 2px),
     var(--paper) calc(100% / var(--chapter-count) - 2px) calc(100% / var(--chapter-count))),
-    linear-gradient(to right, var(--tone) calc(100% * var(--chapter-progress)), #d9dce2 0);
+    linear-gradient(to right, var(--project-background) calc(100% * var(--chapter-progress)), #d9dce2 0);
   appearance: none;
   display: block;
   width: 100%;
@@ -155,7 +130,7 @@
   margin-top: -5px;
   border: 2px solid var(--ink);
   border-radius: 50%;
-  background: var(--tone);
+  background: var(--project-background);
 }
 
 .controls input::-moz-range-thumb {
@@ -163,7 +138,7 @@
   height: 13px;
   border: 2px solid var(--ink);
   border-radius: 50%;
-  background: var(--tone);
+  background: var(--project-background);
 }
 
 .position {
@@ -179,8 +154,29 @@
   position: relative;
   overflow: clip;
   scroll-margin-top: 105px;
-  background: var(--tone);
-  color: var(--tone-ink);
+  background: var(--project-background);
+  color: var(--project-ink);
+}
+
+.colorDivider {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: clamp(12px, 1.8vw, 28px);
+  background: linear-gradient(to bottom, var(--previous-background), var(--project-background));
+  pointer-events: none;
+}
+
+.colorDivider > span {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--previous-accent), var(--project-accent));
+  transform-origin: left center;
+}
+
+.details:global(.dialog-content) {
+  --dialog-accent: color-mix(in srgb, var(--project-background) 18%, #fff);
 }
 
 .chapterInner {
@@ -264,8 +260,8 @@
   min-height: 44px;
   padding: 9px 17px;
   border-radius: 999px;
-  background: var(--action);
-  color: var(--action-ink);
+  background: var(--project-action);
+  color: var(--project-action-ink);
   font-size: .88rem;
   font-weight: 750;
 }
@@ -338,7 +334,7 @@
 }
 
 .chapter :is(button, a):focus-visible {
-  outline: 3px solid var(--tone-ink);
+  outline: 3px solid var(--project-ink);
   outline-offset: 4px;
 }
 
@@ -367,7 +363,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :global(.portfolio:not(.motion-paused)) .navigator {
-    transition: top var(--site-header-slide);
+    transition: top var(--site-header-slide), border-color .25s ease;
   }
 
   :global(.portfolio:not(.motion-paused)) .index a {

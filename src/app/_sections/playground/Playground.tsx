@@ -4,14 +4,15 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { experiments } from "@/data/selected-work";
+import { projectPaletteStyle } from "../../_components/portfolio/projectPalette";
 
 const wideLayout = "(min-width: 1060px)";
 const covers = [
-  { tone: "lavender", mark: "✳", tools: ["Socket.IO", "Minimax"] },
-  { tone: "blue", mark: "✦", tools: ["Gemini", "Document search"] },
-  { tone: "mint", mark: "⌘", tools: ["PySpark", "CIC-IDS2017"] },
-  { tone: "peach", mark: "↗", tools: ["Browser automation", "Data exports"] },
-  { tone: "yellow", mark: "Aa", tools: ["Java", "Firebase"] },
+  { mark: "✳", tools: ["Socket.IO", "Minimax"] },
+  { mark: "✦", tools: ["Gemini", "Document search"] },
+  { mark: "⌘", tools: ["PySpark", "CIC-IDS2017"] },
+  { mark: "↗", tools: ["Browser automation", "Data exports"] },
+  { mark: "Aa", tools: ["Java", "Firebase"] },
 ];
 
 export function Playground() {
@@ -66,7 +67,7 @@ export function Playground() {
       style={{ "--folder-count": experiments.length } as CSSProperties}
     >
       {experiments.map((project, index) => {
-        const { tone, mark, tools } = covers[index];
+        const { mark, tools } = covers[index];
         const open = active === index;
         const triggerId = `experiment-trigger-${index}`;
         const panelId = `experiment-panel-${index}`;
@@ -74,7 +75,7 @@ export function Playground() {
         return (
           <article
             className="experiment-folder"
-            data-tone={tone}
+            style={projectPaletteStyle(project.palette)}
             data-open={open}
             key={project.name}
             onKeyDown={(event) => {

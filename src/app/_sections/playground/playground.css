@@ -17,21 +17,30 @@
 }
 
 .experiment-folder {
-  --folder-ink: var(--ink);
-  --folder-color: #d8ceff;
   position: relative;
   min-width: 0;
-  background: var(--folder-color);
-  color: var(--folder-ink);
+  background: var(--project-background);
+  color: var(--project-ink);
   border-radius: clamp(14px, 1.45vw, 23px);
   box-shadow: inset 0 0 0 1px #11121726;
   overflow: clip;
 }
 
-.experiment-folder[data-tone="blue"] { --folder-color: var(--blue); --folder-ink: #fff; }
-.experiment-folder[data-tone="mint"] { --folder-color: #ccebd9; }
-.experiment-folder[data-tone="peach"] { --folder-color: #ffcfb4; }
-.experiment-folder[data-tone="yellow"] { --folder-color: var(--yellow); }
+
+.experiment-folder::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border: 3px solid var(--project-accent);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.experiment-folder[data-open="true"]::after {
+  opacity: 1;
+}
 
 .folder-trigger {
   display: grid;
@@ -49,7 +58,7 @@
 }
 
 .folder-trigger:focus-visible {
-  outline: 2px solid var(--folder-ink);
+  outline: 2px solid var(--project-ink);
   outline-offset: -5px;
 }
 
@@ -159,15 +168,10 @@
   min-height: 44px;
   padding: 8px 15px;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--project-action);
+  color: var(--project-action-ink);
   font-size: .85rem;
   font-weight: 750;
-}
-
-.experiment-folder[data-tone="blue"] .folder-repo {
-  background: var(--yellow);
-  color: var(--ink);
 }
 
 .folder-preview {
@@ -177,7 +181,7 @@
   border: 2px solid var(--ink);
   border-radius: 12px;
   background: var(--paper);
-  box-shadow: 5px 5px 0 var(--ink);
+  box-shadow: 5px 5px 0 var(--project-accent);
   color: var(--ink);
 }
 
@@ -307,6 +311,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .portfolio:not(.motion-paused) .experiment-folder::after {
+    transition: opacity .28s ease;
+  }
+
   .portfolio:not(.motion-paused) .folder-drawer {
     transition: grid-template-rows .45s cubic-bezier(.22, 1, .36, 1), visibility .45s;
   }
