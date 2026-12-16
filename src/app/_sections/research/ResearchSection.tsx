@@ -22,10 +22,17 @@ export function ResearchSection({ motion }: { motion: boolean }) {
   const [stage, setStage] = useState(0);
 
   useGSAP(() => {
-    if (!motion || !root.current) return;
+    const section = root.current;
+    const hero = section?.querySelector<HTMLElement>(`.${styles.hero}`);
+    if (!motion || !section || !hero) return;
     const media = gsap.matchMedia();
 
-    media.add("(prefers-reduced-motion: no-preference)", () => {
+    media.add({
+      motionAllowed: "(prefers-reduced-motion: no-preference)",
+      pinned: "(min-width: 901px) and (min-height: 760px)",
+    }, ({ conditions }) => {
+      if (!conditions?.motionAllowed) return;
+      const { pinned } = conditions;
       gsap.timeline({
         scrollTrigger: { trigger: root.current, start: "top 82%", once: true },
         defaults: { ease: "power2.out" },
@@ -37,8 +44,8 @@ export function ResearchSection({ motion }: { motion: boolean }) {
       let scrollStage = -1;
       ScrollTrigger.create({
         trigger: root.current,
-        start: "top 52%",
-        end: "bottom 79%",
+        start: pinned ? "top top" : "top 52%",
+        end: pinned ? () => `+=${Math.max(1, section.offsetHeight - hero.offsetHeight)}` : "bottom 79%",
         onUpdate: (trigger) => {
           const next = Math.min(finalStage, Math.floor(trigger.progress * features.length));
           if (next === scrollStage) return;

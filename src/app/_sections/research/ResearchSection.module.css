@@ -128,7 +128,7 @@
 
 @media (min-width: 901px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
   .section:global(.research-section)[data-motion="true"] {
-    min-height: calc(min(760px, 89svh) + clamp(155px, 24svh, 245px));
+    min-height: calc(min(760px, 89svh) + clamp(290px, 43svh, 420px));
     padding-bottom: 0;
   }
 
