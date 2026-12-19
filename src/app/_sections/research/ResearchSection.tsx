@@ -41,13 +41,14 @@ export function ResearchSection({ motion }: { motion: boolean }) {
         .from("[data-research-underline]", { scaleX: 0, duration: .48 }, .4)
         .from("[data-research-card]", { y: 24, opacity: .65, duration: .62 }, .14);
 
+      const stageSpan = pinned ? .275 : 1 / features.length;
       let scrollStage = -1;
       ScrollTrigger.create({
         trigger: root.current,
         start: pinned ? "top top" : "top 52%",
         end: pinned ? () => `+=${Math.max(1, section.offsetHeight - hero.offsetHeight)}` : "bottom 79%",
         onUpdate: (trigger) => {
-          const next = Math.min(finalStage, Math.floor(trigger.progress * features.length));
+          const next = Math.min(finalStage, Math.floor(trigger.progress / stageSpan));
           if (next === scrollStage) return;
           scrollStage = next;
           setStage(next);
@@ -99,14 +100,18 @@ export function ResearchSection({ motion }: { motion: boolean }) {
           <div className={styles.features} role="group" aria-label="Explore the feature pipeline">
             {features.map((feature, index) => (
               <button key={feature.label} type="button" aria-pressed={stage === index} onClick={() => setStage(index)}>
+                <span aria-hidden="true">{index + 1}</span>
                 {feature.label}
               </button>
             ))}
           </div>
           <div className={styles.steps} aria-hidden="true">
-            {features.map((feature, index) => <span key={feature.label} data-complete={index <= stage} />)}
+            {features.map((feature, index) => <span key={feature.label} data-state={index === stage ? "current" : index < stage ? "complete" : "upcoming"} />)}
           </div>
-          <p className={styles.featureDetail}>{features[stage].detail}</p>
+          <div className={styles.featureDetail} aria-live="polite" aria-atomic="true">
+            <p className={styles.currentStep}>Step {stage + 1} of {features.length} · {features[stage].label}</p>
+            <p>{features[stage].detail}</p>
+          </div>
 
           <div className={styles.result}>
             <span className="sr-only">72.03% accuracy</span>
